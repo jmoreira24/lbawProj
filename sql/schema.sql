@@ -1,9 +1,3 @@
--- A6: Database Schema - Corrected Version
--- This file contains the complete database schema matching the markdown documentation
-
--- ============================================================================
--- Drop existing objects
--- ============================================================================
 DROP TRIGGER IF EXISTS recalc_total_on_item_change ON order_item;
 DROP TRIGGER IF EXISTS update_order_total ON "order";
 DROP TRIGGER IF EXISTS check_cart_quantity ON shopping_cart_item;
@@ -45,9 +39,9 @@ DROP TYPE IF EXISTS order_status CASCADE;
 DROP TYPE IF EXISTS buyer_notification_type CASCADE;
 DROP TYPE IF EXISTS customer_notification_type CASCADE;
 
--- ============================================================================
+
+
 -- ENUM types
--- ============================================================================
 
 CREATE TYPE order_status AS ENUM (
     'processing',
@@ -73,9 +67,9 @@ CREATE TYPE customer_notification_type AS ENUM (
     'account_unblocked'
 );
 
--- ============================================================================
+
+
 -- Tables
--- ============================================================================
 
 CREATE TABLE administrator (
     id SERIAL PRIMARY KEY,
@@ -178,9 +172,9 @@ CREATE TABLE customer_notification (
     type customer_notification_type NOT NULL
 );
 
--- ============================================================================
+
+
 -- Performance Indices
--- ============================================================================
 
 CREATE INDEX idx_order_item_order ON order_item(order_id);
 CLUSTER order_item USING idx_order_item_order;
@@ -193,9 +187,9 @@ CLUSTER review USING idx_review_product_date;
 
 CREATE INDEX idx_notification_customer_date ON notification(customer_id, creation_date DESC);
 
--- ============================================================================
+
+
 -- Full-text Search Indices
--- ============================================================================
 
 CREATE FUNCTION product_search_update() RETURNS TRIGGER AS $$
 BEGIN
@@ -217,18 +211,16 @@ BEGIN
 END $$
 LANGUAGE plpgsql;
 
--- Trigger to maintain search vectors
 CREATE TRIGGER product_search_update
     BEFORE INSERT OR UPDATE ON product
     FOR EACH ROW
     EXECUTE PROCEDURE product_search_update();
 
--- IDX11: GIN index for full-text search
 CREATE INDEX idx_product_search ON product USING GIN(tsvectors);
 
--- ============================================================================
+
+
 -- Triggers
--- ============================================================================
 
 CREATE FUNCTION decrease_product_stock() RETURNS TRIGGER AS $$
 BEGIN
