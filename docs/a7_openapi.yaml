@@ -219,7 +219,7 @@ paths:
 
   #### Edit User Profile ####
 
-  /costumer/{id}/edit:
+  /customer/{id}/edit:
     get:
       operationId: R109
       summary: 'R109: Edit Profile Form'
@@ -293,8 +293,8 @@ paths:
 
   /customer/{id}/delete:
     post:
-      operationId: R112
-      summary: 'R112: Delete Account Action'
+      operationId: R111
+      summary: 'R111: Delete Account Action'
       description: 'Processes account deletion. Access: OWN'
       tags:
         - 'M01: Authentication and Individual Profile'
