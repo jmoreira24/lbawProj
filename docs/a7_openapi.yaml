@@ -1,0 +1,1649 @@
+openapi: 3.0.0
+
+info:
+  version: '1.0'
+  title: 'TechFlow Web API'
+  description: 'Web Resources Specification (A7) for TechFlow'
+
+servers:
+  - url: http://lbaw.fe.up.pt
+    description: Production server
+
+tags:
+  - name: 'M01: Authentication and Individual Profile'
+  - name: 'M02: Products and Categories'
+  - name: 'M03: Shopping Cart and Wishlist'
+  - name: 'M04: Orders and Checkout'
+  - name: 'M05: Reviews'
+  - name: 'M06: Notifications'
+  - name: 'M07: Administration'
+  - name: 'M08: Static Pages'
+
+paths:
+
+  ######################### M01: Authentication and Individual Profile #########################
+
+  #### Login ####
+
+  /login:
+    get:
+      operationId: R101
+      summary: 'R101: Login Form'
+      description: 'Provide login form. Access: VST'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      responses:
+        '200':
+          description: 'Ok. Show login Page'
+
+    post:
+      operationId: R102
+      summary: 'R102: Login Action'
+      description: 'Processes the login form submission. Access: VST'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  format: password
+              required:
+                - email
+                - password
+      responses:
+        '302':
+          description: 'Redirect after processing login credentials.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Successful authentication. Redirect to home page.'
+                  value: '/'
+                302Error:
+                  description: 'Failed authentication. Redirect to login form.'
+                  value: '/login'
+
+  #### Logout ####
+
+  /logout:
+    post:
+      operationId: R103
+      summary: 'R103: Logout Action'
+      description: 'Logout the current authenticated user. Access: CTM'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      responses:
+        '302':
+          description: 'Redirect after processing logout.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Successful logout. Redirect to home page.'
+                  value: '/'
+
+  #### Registration ####
+
+  /register:
+    get:
+      operationId: R104
+      summary: 'R104: Register Form'
+      description: 'Provide new user registration form. Access: VST'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      responses:
+        '200':
+          description: 'Ok. Show registration page'
+
+    post:
+      operationId: R105
+      summary: 'R105: Register Action'
+      description: 'Processes the new user registration form submission. Access: VST'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  format: password
+                password_confirmation:
+                  type: string
+                  format: password
+              required:
+                - name
+                - email
+                - password
+                - password_confirmation
+      responses:
+        '302':
+          description: 'Redirect after processing registration.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Successful registration. Redirect to home page.'
+                  value: '/'
+                302Error:
+                  description: 'Failed registration. Redirect to registration form.'
+                  value: '/register'
+
+  #### Password Recovery ####
+
+  /passwordRecovery:
+    get:
+      operationId: R106
+      summary: 'R106: Password Recovery Form'
+      description: 'Provide password recovery form. Access: VST'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      responses:
+        '200':
+          description: 'Ok. Show password recovery page'
+
+    post:
+      operationId: R107
+      summary: 'R107: Password Recovery Action'
+      description: 'Processes password recovery request. Access: VST'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+              required:
+                - email
+      responses:
+        '302':
+          description: 'Redirect after processing password recovery.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Password recovery email sent. Redirect to login.'
+                  value: '/login'
+                302Error:
+                  description: 'Email not found. Redirect to recovery form.'
+                  value: '/password/recover'
+
+  #### View User Profile ####
+
+  /customer/{id}:
+    get:
+      operationId: R108 
+      summary: 'R108: View User Profile'
+      description: 'Show the individual user profile. Access: CTM'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: 'User ID'
+      responses:
+        '200':
+          description: 'Ok. Show user profile page'
+
+  #### Edit User Profile ####
+
+  /costumer/{id}/edit:
+    get:
+      operationId: R109
+      summary: 'R109: Edit Profile Form'
+      description: 'Provide form for editing user profile. Access: OWN'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: 'User ID'
+      responses:
+        '200':
+          description: 'Ok. Show edit profile page'
+
+    post: 
+      operationId: R110
+      summary: 'R110: Edit Profile Action'
+      description: 'Processes profile edit form submission. Access: OWN'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: 'User ID'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                current_password:
+                  type: string
+                  format: password
+                new_password:
+                  type: string
+                  format: password
+                confirm_new_password:
+                  type: string
+                  format: password
+              required:
+                - name
+                - email
+      responses:
+        '302':
+          description: 'Redirect after processing profile update.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Profile updated successfully. Redirect to profile.'
+                  value: '/profile/{id}'
+                302Error:
+                  description: 'Failed to update profile. Redirect to edit form.'
+                  value: '/profile/{id}/edit'
+
+  #### Delete User Account ####
+
+  /customer/{id}/delete:
+    post:
+      operationId: R112
+      summary: 'R112: Delete Account Action'
+      description: 'Processes account deletion. Access: OWN'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: 'User ID'
+      responses:
+        '302':
+          description: 'Redirect after deleting account.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Account deleted successfully. Redirect to home.'
+                  value: '/'
+
+
+
+  ######################### M02: Products and Categories #########################
+
+  #### Home Page ####
+
+  /:
+    get:
+      operationId: R201
+      summary: 'R201: Home Page'
+      description: 'Show home page with featured products. Access: VST'
+      tags:
+        - 'M02: Products and Categories'
+      responses:
+        '200':
+          description: 'Ok. Show home page'
+
+  #### View Products List ####
+
+  /products:
+    get:
+      operationId: R202
+      summary: 'R202: View Products List'
+      description: 'Show list of products with filters and search. Access: VST'
+      tags:
+        - 'M02: Products and Categories'
+      parameters:
+        - in: query
+          name: search
+          description: 'Search query for full-text search'
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: category
+          description: 'Filter by category ID'
+          schema:
+            type: integer
+          required: false
+        - in: query
+          name: min_price
+          description: 'Minimum price filter'
+          schema:
+            type: number
+          required: false
+        - in: query
+          name: max_price
+          description: 'Maximum price filter'
+          schema:
+            type: number
+          required: false
+        - in: query
+          name: sort
+          description: 'Sort option (price_asc, price_desc, name_asc, name_desc, newest)'
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: page
+          description: 'Page number for pagination'
+          schema:
+            type: integer
+          required: false
+      responses:
+        '200':
+          description: 'Ok. Show products list page'
+
+  #### View Product Details ####
+
+  /products/{id}:
+    get:
+      operationId: R203
+      summary: 'R203: View Product Details'
+      description: 'Show detailed information about a specific product. Access: VST'
+      tags:
+        - 'M02: Products and Categories'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: 'Product ID'
+      responses:
+        '200':
+          description: 'Ok. Show product details page'
+
+  #### Search Products API ####
+  /api/products/search:
+    get:
+      operationId: R204
+      summary: 'R204: Search Products API'
+      description: 'Search for products and return results as JSON. Access: VST'
+      tags:
+        - 'M02: Products and Categories'
+      parameters:
+        - in: query
+          name: query
+          description: 'Search query string'
+          schema:
+            type: string
+          required: true
+        - in: query
+          name: category
+          description: 'Filter by category ID'
+          schema:
+            type: integer
+          required: false
+        - in: query
+          name: limit
+          description: 'Maximum number of results'
+          schema:
+            type: integer
+          required: false
+      responses:
+        '200':
+          description: 'Success'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    name:
+                      type: string
+                    price:
+                      type: number
+                    image_url:
+                      type: string
+                    stock:
+                      type: integer
+              example:
+                - id: 1
+                  name: 'MacBook Pro 16"'
+                  price: 2499.99
+                  image_url: 'https://example.com/image1.jpg'
+                  stock: 25
+                - id: 2
+                  name: 'iPhone 15 Pro'
+                  price: 1099.99
+                  image_url: 'https://example.com/image2.jpg'
+                  stock: 50
+
+  #### Show Categories ####
+
+  /categories:
+    get:
+      operationId: R205
+      summary: 'R205: Show Categories'
+      description: 'Show all product categories. Access: VST'
+      tags:
+        - 'M02: Products and Categories'
+      responses:
+        '200':
+          description: 'Ok. Show categories page'
+
+  #### Show Category Products ####
+
+  /categories/{id}:
+    get:
+      operationId: R206
+      summary: 'R206: Show Category Products'
+      description: 'Show products in a specific category. Access: VST'
+      tags:
+        - 'M02: Products and Categories'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: 'Category ID'
+      responses:
+        '200':
+          description: 'Ok. Show category products page'
+
+
+
+  ######################### M03: Shopping Cart and Wishlist #########################
+
+  #### View Shopping Cart ####
+
+  /cart:
+    get:
+      operationId: R301
+      summary: 'R301: View Shopping Cart'
+      description: 'Show shopping cart contents. Access: VST'
+      tags:
+        - 'M03: Shopping Cart and Wishlist'
+      responses:
+        '200':
+          description: 'Ok. Show shopping cart page'
+
+  #### Add Product to Shopping Cart ####
+
+  /api/cart/add:
+    post:
+      operationId: R302
+      summary: 'R302: Add Product to Cart'
+      description: 'Add a product to the shopping cart. Access: VST'
+      tags:
+        - 'M03: Shopping Cart and Wishlist'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                product_id:
+                  type: integer
+                quantity:
+                  type: integer
+              required:
+                - product_id
+                - quantity
+      responses:
+        '200':
+          description: 'Product added to cart successfully'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  cart_count:
+                    type: integer
+        '400':
+          description: 'Invalid request or insufficient stock'
+
+  #### Update Cart Item Quantity ####
+
+  /api/cart/update:
+    post:
+      operationId: R303
+      summary: 'R303: Update Cart Item Quantity'
+      description: 'Update quantity of a product in the cart. Access: VST'
+      tags:
+        - 'M03: Shopping Cart and Wishlist'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                product_id:
+                  type: integer
+                quantity:
+                  type: integer
+              required:
+                - product_id
+                - quantity
+      responses:
+        '200':
+          description: 'Cart updated successfully'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+        '400':
+          description: 'Invalid request or insufficient stock'
+
+  #### Remove Product from Cart ####
+
+  /api/cart/remove:
+    post:
+      operationId: R304
+      summary: 'R304: Remove Product from Cart'
+      description: 'Remove a product from the shopping cart. Access: VST'
+      tags:
+        - 'M03: Shopping Cart and Wishlist'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                product_id:
+                  type: integer
+              required:
+                - product_id
+      responses:
+        '200':
+          description: 'Product removed from cart successfully'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+
+  #### View Wishlist ####
+
+  /wishlist:
+    get:
+      operationId: R305
+      summary: 'R305: View Wishlist'
+      description: 'Show user wishlist. Access: CTM'
+      tags:
+        - 'M03: Shopping Cart and Wishlist'
+      responses:
+        '200':
+          description: 'Ok. Show wishlist page'
+
+  #### Add Product to Wishlist ####
+
+  /api/wishlist/add:
+    post:
+      operationId: R306
+      summary: 'R306: Add Product to Wishlist'
+      description: 'Add a product to the wishlist. Access: CTM'
+      tags:
+        - 'M03: Shopping Cart and Wishlist'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                product_id:
+                  type: integer
+              required:
+                - product_id
+      responses:
+        '200':
+          description: 'Product added to wishlist successfully'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+        '400':
+          description: 'Product already in wishlist'
+
+  #### Remove Product from Wishlist ####
+
+  /api/wishlist/remove:
+    post:
+      operationId: R307
+      summary: 'R307: Remove Product from Wishlist'
+      description: 'Remove a product from the wishlist. Access: CTM'
+      tags:
+        - 'M03: Shopping Cart and Wishlist'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                product_id:
+                  type: integer
+              required:
+                - product_id
+      responses:
+        '200':
+          description: 'Product removed from wishlist successfully'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+
+
+
+  ######################### M04: Orders and Checkout #########################
+
+  #### Checkout Form/Place Orders ####
+
+  /checkout:
+    get:
+      operationId: R401
+      summary: 'R401: Checkout Form'
+      description: 'Show checkout form with order summary. Access: CTM'
+      tags:
+        - 'M04: Orders and Checkout'
+      responses:
+        '200':
+          description: 'Ok. Show checkout page'
+
+    post:
+      operationId: R402
+      summary: 'R402: Place Order Action'
+      description: 'Process order placement. Access: CTM'
+      tags:
+        - 'M04: Orders and Checkout'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                payment_method:
+                  type: string
+                billing_address:
+                  type: string
+                shipping_address:
+                  type: string
+              required:
+                - payment_method
+                - billing_address
+                - shipping_address
+      responses:
+        '302':
+          description: 'Redirect after processing order.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Order placed successfully. Redirect to order confirmation.'
+                  value: '/orders/{id}'
+                302Error:
+                  description: 'Failed to place order. Redirect to checkout.'
+                  value: '/checkout'
+
+  #### View Purchase History ####
+
+  /orders:
+    get:
+      operationId: R403
+      summary: 'R403: View Purchase History'
+      description: 'Show list of user orders. Access: CTM'
+      tags:
+        - 'M04: Orders and Checkout'
+      responses:
+        '200':
+          description: 'Ok. Show purchase history page'
+
+  #### View Order Details ####
+
+  /orders/{id}:
+    get:
+      operationId: R404
+      summary: 'R404: View Order Details'
+      description: 'Show detailed information about a specific order. Access: OWN, ADM'
+      tags:
+        - 'M04: Orders and Checkout'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: 'Order ID'
+      responses:
+        '200':
+          description: 'Ok. Show order details page'
+
+  #### Cancel Orders ####
+
+  /orders/{id}/cancel:
+    post:
+      operationId: R405
+      summary: 'R405: Cancel Order Action'
+      description: 'Cancel an order if status allows. Access: OWN'
+      tags:
+        - 'M04: Orders and Checkout'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: 'Order ID'
+      responses:
+        '302':
+          description: 'Redirect after canceling order.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Order cancelled successfully. Redirect to order details.'
+                  value: '/orders/{id}'
+                302Error:
+                  description: 'Failed to cancel order. Redirect to order details.'
+                  value: '/orders/{id}'
+
+
+
+  ######################### M05: Reviews #########################
+
+  #### Submit Review ####
+
+  /products/{id}/reviews:
+    post:
+      operationId: R501
+      summary: 'R501: Submit Review Action'
+      description: 'Submit a review for a purchased product. Access: BYR'
+      tags:
+        - 'M05: Reviews'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: 'Product ID'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                rating:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+                content:
+                  type: string
+              required:
+                - rating
+                - content
+      responses:
+        '302':
+          description: 'Redirect after submitting review.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Review submitted successfully. Redirect to product page.'
+                  value: '/products/{id}'
+                302Error:
+                  description: 'Failed to submit review. Redirect to product page.'
+                  value: '/products/{id}'
+
+  #### Edit Review ####
+
+  /reviews/{id}/edit:
+    get:
+      operationId: R502
+      summary: 'R502: Edit Review Form'
+      description: 'Show form for editing a review. Access: OWN'
+      tags:
+        - 'M05: Reviews'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: 'Review ID'
+      responses:
+        '200':
+          description: 'Ok. Show edit review page'
+
+    post:
+      operationId: R503
+      summary: 'R503: Edit Review Action'
+      description: 'Process review edit. Access: OWN'
+      tags:
+        - 'M05: Reviews'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: 'Review ID'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                rating:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+                content:
+                  type: string
+              required:
+                - rating
+                - content
+      responses:
+        '302':
+          description: 'Redirect after editing review.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Review updated successfully. Redirect to product page.'
+                  value: '/products/{product_id}'
+                302Error:
+                  description: 'Failed to update review. Redirect to edit form.'
+                  value: '/reviews/{id}/edit'
+
+  #### Delete Review ####
+
+  /reviews/{id}/delete:
+    post:
+      operationId: R504
+      summary: 'R504: Delete Review Action'
+      description: 'Delete a review. Access: OWN, ADM'
+      tags:
+        - 'M05: Reviews'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: 'Review ID'
+      responses:
+        '302':
+          description: 'Redirect after deleting review.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Review deleted successfully. Redirect to product page.'
+                  value: '/products/{product_id}'
+
+
+
+  ######################### M06: Notifications #########################
+
+  #### View Notifications ####
+
+  /notifications:
+    get:
+      operationId: R601
+      summary: 'R601: View Notifications List'
+      description: 'Show list of user notifications. Access: CTM'
+      tags:
+        - 'M06: Notifications'
+      responses:
+        '200':
+          description: 'Ok. Show notifications page'
+
+  #### Mark Notification as Read ####
+
+  /api/notifications/{id}/read:
+    post:
+      operationId: R602
+      summary: 'R602: Mark Notification as Read'
+      description: 'Mark a specific notification as read. Access: OWN'
+      tags:
+        - 'M06: Notifications'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: 'Notification ID'
+      responses:
+        '200':
+          description: 'Notification marked as read'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+
+  #### Mark All Notifications as Read ####
+
+  /api/notifications/read-all:
+    post:
+      operationId: R603
+      summary: 'R603: Mark All Notifications as Read'
+      description: 'Mark all user notifications as read. Access: CTM'
+      tags:
+        - 'M06: Notifications'
+      responses:
+        '200':
+          description: 'All notifications marked as read'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+
+
+
+  ######################### M07: Administration #########################
+
+  #### Admin Dashboard ####
+
+  /admin:
+    get:
+      operationId: R701
+      summary: 'R701: Admin Dashboard'
+      description: 'Show admin dashboard with statistics. Access: ADM'
+      tags:
+        - 'M07: Administration'
+      responses:
+        '200':
+          description: 'Ok. Show admin dashboard'
+
+  #### Manage Products List ####
+
+  /admin/products:
+    get:
+      operationId: R702
+      summary: 'R702: Manage Products List'
+      description: 'Show list of products for management. Access: ADM'
+      tags:
+        - 'M07: Administration'
+      responses:
+        '200':
+          description: 'Ok. Show products management page'
+
+  #### Add Product ####
+
+  /admin/products/create:
+    get:
+      operationId: R703
+      summary: 'R703: Add Product Form'
+      description: 'Show form for adding a new product. Access: ADM'
+      tags:
+        - 'M07: Administration'
+      responses:
+        '200':
+          description: 'Ok. Show add product page'
+
+    post:
+      operationId: R704
+      summary: 'R704: Add Product Action'
+      description: 'Process new product creation. Access: ADM'
+      tags:
+        - 'M07: Administration'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                price:
+                  type: number
+                stock:
+                  type: integer
+                description:
+                  type: string
+                category_id:
+                  type: integer
+                image:
+                  type: string
+                  format: binary
+              required:
+                - name
+                - price
+                - stock
+                - description
+                - category_id
+                - image
+      responses:
+        '302':
+          description: 'Redirect after adding product.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Product added successfully. Redirect to products list.'
+                  value: '/admin/products'
+                302Error:
+                  description: 'Failed to add product. Redirect to add form.'
+                  value: '/admin/products/create'
+
+  #### Edit Product ####
+
+  /admin/products/{id}/edit:
+    get:
+      operationId: R705
+      summary: 'R705: Edit Product Form'
+      description: 'Show form for editing a product. Access: ADM'
+      tags:
+        - 'M07: Administration'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: 'Product ID'
+      responses:
+        '200':
+          description: 'Ok. Show edit product page'
+
+    post:
+      operationId: R706
+      summary: 'R706: Edit Product Action'
+      description: 'Process product update. Access: ADM'
+      tags:
+        - 'M07: Administration'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: 'Product ID'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                price:
+                  type: number
+                stock:
+                  type: integer
+                description:
+                  type: string
+                category_id:
+                  type: integer
+                image:
+                  type: string
+                  format: binary
+              required:
+                - name
+                - price
+                - stock
+                - description
+                - category_id
+      responses:
+        '302':
+          description: 'Redirect after editing product.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Product updated successfully. Redirect to products list.'
+                  value: '/admin/products'
+                302Error:
+                  description: 'Failed to update product. Redirect to edit form.'
+                  value: '/admin/products/{id}/edit'
+
+  #### Delete Product ####
+
+  /admin/products/{id}/delete:
+    post:
+      operationId: R707
+      summary: 'R707: Delete Product Action'
+      description: 'Delete a product. Access: ADM'
+      tags:
+        - 'M07: Administration'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: 'Product ID'
+      responses:
+        '302':
+          description: 'Redirect after deleting product.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Product deleted successfully. Redirect to products list.'
+                  value: '/admin/products'
+
+  #### Manage Categories ####
+
+  /admin/categories:
+    get:
+      operationId: R708
+      summary: 'R708: Manage Categories'
+      description: 'Show list of categories for management. Access: ADM'
+      tags:
+        - 'M07: Administration'
+      responses:
+        '200':
+          description: 'Ok. Show categories management page'
+
+  #### Add Categories ####
+
+  /admin/categories/create:
+    post:
+      operationId: R709
+      summary: 'R709: Add Category Action'
+      description: 'Process new category creation. Access: ADM'
+      tags:
+        - 'M07: Administration'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+              required:
+                - name
+      responses:
+        '302':
+          description: 'Redirect after adding category.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Category added successfully. Redirect to categories list.'
+                  value: '/admin/categories'
+                302Error:
+                  description: 'Failed to add category. Redirect to categories list.'
+                  value: '/admin/categories'
+
+  #### Edit Category ####
+
+  /admin/categories/{id}/edit:
+    post:
+      operationId: R710
+      summary: 'R710: Edit Category Action'
+      description: 'Process category update. Access: ADM'
+      tags:
+        - 'M07: Administration'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: 'Category ID'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+              required:
+                - name
+      responses:
+        '302':
+          description: 'Redirect after editing category.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Category updated successfully. Redirect to categories list.'
+                  value: '/admin/categories'
+                302Error:
+                  description: 'Failed to update category. Redirect to categories list.'
+                  value: '/admin/categories'
+
+  #### Delete Category ####
+
+  /admin/categories/{id}/delete:
+    post:
+      operationId: R711
+      summary: 'R711: Delete Category Action'
+      description: 'Delete a category. Access: ADM'
+      tags:
+        - 'M07: Administration'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: 'Category ID'
+      responses:
+        '302':
+          description: 'Redirect after deleting category.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Category deleted successfully. Redirect to categories list.'
+                  value: '/admin/categories'
+
+  #### Manage Orders ####
+
+  /admin/orders:
+    get:
+      operationId: R712
+      summary: 'R712: Manage Orders'
+      description: 'Show list of all orders for management. Access: ADM'
+      tags:
+        - 'M07: Administration'
+      parameters:
+        - in: query
+          name: status
+          description: 'Filter by order status'
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: page
+          description: 'Page number for pagination'
+          schema:
+            type: integer
+          required: false
+      responses:
+        '200':
+          description: 'Ok. Show orders management page'
+
+  #### Update Order Status ####
+
+  /admin/orders/{id}/status:
+    post:
+      operationId: R713
+      summary: 'R713: Update Order Status Action'
+      description: 'Update order status. Access: ADM'
+      tags:
+        - 'M07: Administration'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: 'Order ID'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [processing, ready_for_shipment, shipped, delivered, cancelled]
+              required:
+                - status
+      responses:
+        '302':
+          description: 'Redirect after updating order status.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Order status updated successfully. Redirect to orders list.'
+                  value: '/admin/orders'
+                302Error:
+                  description: 'Failed to update order status. Redirect to orders list.'
+                  value: '/admin/orders'
+
+  #### Manage Users ####
+
+  /admin/users:
+    get:
+      operationId: R714
+      summary: 'R714: Manage Users'
+      description: 'Show list of users for management. Access: ADM'
+      tags:
+        - 'M07: Administration'
+      parameters:
+        - in: query
+          name: search
+          description: 'Search query for user name or email'
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: blocked
+          description: 'Filter by blocked status'
+          schema:
+            type: boolean
+          required: false
+        - in: query
+          name: page
+          description: 'Page number for pagination'
+          schema:
+            type: integer
+          required: false
+      responses:
+        '200':
+          description: 'Ok. Show users management page'
+
+  #### View User Details ####
+
+  /admin/users/{id}:
+    get:
+      operationId: R715
+      summary: 'R715: View User Details'
+      description: 'Show detailed user information including purchase history. Access: ADM'
+      tags:
+        - 'M07: Administration'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: 'User ID'
+      responses:
+        '200':
+          description: 'Ok. Show user details page for admin'
+
+  #### Block User Account ####
+
+  /admin/users/{id}/block:
+    post:
+      operationId: R716
+      summary: 'R716: Block User Account Action'
+      description: 'Block a user account. Access: ADM'
+      tags:
+        - 'M07: Administration'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: 'User ID'
+      responses:
+        '302':
+          description: 'Redirect after blocking user.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'User blocked successfully. Redirect to users list.'
+                  value: '/admin/users'
+
+  #### Unblock User Account ####
+
+  /admin/users/{id}/unblock:
+    post:
+      operationId: R717
+      summary: 'R717: Unblock User Account Action'
+      description: 'Unblock a user account. Access: ADM'
+      tags:
+        - 'M07: Administration'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: 'User ID'
+      responses:
+        '302':
+          description: 'Redirect after unblocking user.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'User unblocked successfully. Redirect to users list.'
+                  value: '/admin/users'
+
+  #### Delete User Account ####
+
+  /admin/users/{id}/delete:
+    post:
+      operationId: R718
+      summary: 'R718: Delete User Account Action'
+      description: 'Delete a user account. Access: ADM'
+      tags:
+        - 'M07: Administration'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: 'User ID'
+      responses:
+        '302':
+          description: 'Redirect after deleting user.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'User deleted successfully. Redirect to users list.'
+                  value: '/admin/users'
+
+  #### Moderate Reviews ####
+
+  /admin/reviews:
+    get:
+      operationId: R719
+      summary: 'R719: Moderate Reviews'
+      description: 'Show list of reviews for moderation. Access: ADM'
+      tags:
+        - 'M07: Administration'
+      parameters:
+        - in: query
+          name: page
+          description: 'Page number for pagination'
+          schema:
+            type: integer
+          required: false
+      responses:
+        '200':
+          description: 'Ok. Show reviews moderation page'
+
+  #### Delete Review ####
+
+  /admin/reviews/{id}/delete:
+    post:
+      operationId: R720
+      summary: 'R720: Delete Review Action'
+      description: 'Delete a review as admin. Access: ADM'
+      tags:
+        - 'M07: Administration'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: 'Review ID'
+      responses:
+        '302':
+          description: 'Redirect after deleting review.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Review deleted successfully. Redirect to reviews list.'
+                  value: '/admin/reviews'
+
+  ######################### M08: Static Pages #########################
+
+  #### About Us Page ####
+  /about:
+    get:
+      operationId: R801
+      summary: 'R801: About Us Page'
+      description: 'Show information about the platform. Access: VST'
+      tags:
+        - 'M08: Static Pages'
+      responses:
+        '200':
+          description: 'Ok. Show about us page'
+
+  #### Contacts Page ####
+
+  /contacts:
+    get:
+      operationId: R802
+      summary: 'R802: Contacts Page'
+      description: 'Show contact information and form. Access: VST'
+      tags:
+        - 'M08: Static Pages'
+      responses:
+        '200':
+          description: 'Ok. Show contacts page'
+
+  #### Main Features Page ####
+
+  /features:
+    get:
+      operationId: R803
+      summary: 'R803: Main Features Page'
+      description: 'Show main features of the platform. Access: VST'
+      tags:
+        - 'M08: Static Pages'
+      responses:
+        '200':
+          description: 'Ok. Show features page'
+
+  #### FAQ Page ####
+
+  /help:
+    get:
+      operationId: R804
+      summary: 'R804: FAQ Help Page'
+      description: 'Show contextual help and FAQ. Access: VST'
+      tags:
+        - 'M08: Static Pages'
+      responses:
+        '200':
+          description: 'Ok. Show help page'
