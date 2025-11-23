@@ -9,6 +9,11 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
 
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\CustomerController;
+
+
 // Home
 Route::redirect('/', '/login');
 
@@ -46,3 +51,31 @@ Route::controller(RegisterController::class)->group(function () {
     Route::get('/register', 'showRegistrationForm')->name('register');
     Route::post('/register', 'register');
 });
+
+//Checkout
+Route::get('/checkout', [CheckoutController::class, 'showForm'])
+    ->name('checkout.form')
+    ->middleware('auth');
+
+Route::post('/checkout', [CheckoutController::class, 'placeOrder'])
+    ->name('checkout.place')
+    ->middleware('auth');
+
+Route::get('/orders', [PurchaseController::class, 'index'])
+    ->name('orders.index')
+    ->middleware('auth');
+
+//View Profile
+Route::get('/profile', [App\Http\Controllers\CustomerController::class, 'showProfile'])
+    ->name('profile.show')
+    ->middleware('auth');
+
+//Edit Profile
+Route::get('/profile/edit', [CustomerController::class, 'editProfile'])
+    ->name('profile.edit')
+    ->middleware('auth');
+
+Route::post('/profile/edit', [CustomerController::class, 'updateProfile'])
+    ->name('profile.update')
+    ->middleware('auth');
+
