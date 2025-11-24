@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="{{ app()->getLocale() }}">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
+
+        <title>@yield('title', 'Admin Panel - ' . config('app.name', 'Laravel'))</title>
+
+        <!-- Styles -->
+        <link rel="stylesheet" href="{{ asset('css/milligram.css') }}">
+        <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+        @stack('styles')
+
+        <!-- Scripts -->
+        <script src="{{ asset('js/app.js') }}" defer></script>
+        @stack('scripts')
+    </head>
+    <body>
+        <main>
+            <header>
+                <h1><a href="{{ route('admin.customers.index') }}">Admin Panel</a></h1>
+
+                @auth('admin')
+                    <a class="button" href="{{ url('/logout') }}"> Logout </a> 
+                    <span>{{ Auth::guard('admin')->user()->name }} (Admin)</span>
+                @endauth
+            </header>
+
+            <nav>
+                <a href="{{ route('admin.customers.index') }}">Customers</a>
+            </nav>
+
+            <section id="content">
+                @if(session('success'))
+                    <div class="alert alert-success">
+                        {{ session('success') }}
+                    </div>
+                @endif
+
+                @if(session('error'))
+                    <div class="alert alert-error">
+                        {{ session('error') }}
+                    </div>
+                @endif
+
+                @yield('content')
+            </section>
+        </main>
+    </body>
+</html>

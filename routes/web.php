@@ -8,6 +8,8 @@ use App\Http\Controllers\ItemController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Auth\AdminLoginController;
+use App\Http\Controllers\AdminController;
 
 // Home
 Route::redirect('/', '/login');
@@ -45,4 +47,24 @@ Route::controller(LogoutController::class)->group(function () {
 Route::controller(RegisterController::class)->group(function () {
     Route::get('/register', 'showRegistrationForm')->name('register');
     Route::post('/register', 'register');
+});
+
+// Admin Authentication
+Route::controller(AdminLoginController::class)->group(function () {
+    Route::get('/admin/login', 'showLoginForm')->name('admin.login.form');
+    Route::post('/admin/login', 'authenticate')->name('admin.login');
+});
+
+
+// Admin Routes (authentication + admin middleware required)
+Route::middleware('isAdmin')->prefix('admin')->name('admin.')->group(function () {
+    Route::controller(AdminController::class)->group(function () {
+        Route::get('/customers', 'index')->name('customers.index');
+        Route::get('/customers/create', 'create')->name('customers.create');
+        Route::post('/customers', 'store')->name('customers.store');
+        Route::get('/customers/{id}', 'show')->name('customers.show');
+        Route::get('/customers/{id}/edit', 'edit')->name('customers.edit');
+        Route::put('/customers/{id}', 'update')->name('customers.update');
+        Route::post('/customers/{id}/toggle-block', 'toggleBlock')->name('customers.toggleBlock');
+    });
 });
