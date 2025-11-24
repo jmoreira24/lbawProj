@@ -16,13 +16,18 @@ class ProductController extends Controller
     public function index(Request $request): View
     {
         $query = Product::with('category');
-        
+
+        // Filter by category if provided
+        if ($request->filled('category')) {
+            $query->where('category_id', $request->input('category'));
+        }
+
         // Order by newest first
         $query->orderBy('creation_date', 'desc');
-        
-        $products = $query->paginate(12);
+
+        $products = $query->paginate(12)->appends($request->except('page'));
         $categories = Category::all();
-        
+
         return view('pages.products.index', [
             'products' => $products,
             'categories' => $categories
