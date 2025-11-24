@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Category extends Model
 {
     public $timestamps = false;
+    protected $table = "category";
     
     protected $fillable = ['name'];
     

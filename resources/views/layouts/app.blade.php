@@ -7,19 +7,20 @@
 
         <title>@yield('title', config('app.name', 'Laravel'))</title>
 
-        <!-- Styles -->
-        <link rel="stylesheet" href="{{ asset('css/milligram.css') }}">
+        <!-- Styles: Bootstrap + app CSS -->
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
         <link rel="stylesheet" href="{{ asset('css/app.css') }}">
         @stack('styles')
 
         <!-- Scripts -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" defer></script>
         <script src="{{ asset('js/app.js') }}" defer></script>
         @stack('scripts')
     </head>
     <body>
         <main>
             <header>
-                <h1><a href="{{ route('cards.index') }}">Thingy!</a></h1>
+                <h1><a href="{{ route('products.index') }}">Thingy!</a></h1>
 
                 @auth
                     <a class="button" href="{{ url('/logout') }}"> Logout </a> <span>{{ Auth::user()->name }}</span>

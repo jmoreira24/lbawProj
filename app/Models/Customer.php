@@ -7,6 +7,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 class Customer extends Authenticatable
 {
     public $timestamps = false;
+    protected $table = "customer";
     
     protected $fillable = [
         'name',

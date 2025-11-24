@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Product extends Model
 {
     public $timestamps = false;
+    protected $table = "product";
     
     protected $fillable = [
         'name',

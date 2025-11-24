@@ -2,16 +2,22 @@
 
 use Illuminate\Support\Facades\Route;
 
-use App\Http\Controllers\CardController;
-use App\Http\Controllers\ItemController;
+use App\Http\Controllers\ProductController;
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
 
-// Home
-Route::redirect('/', '/login');
 
+// Home
+Route::redirect('/', '/products');
+
+// Products List
+Route::controller(ProductController::class)->group(function () {
+    Route::get('/products', 'index')->name('products.index');
+});
+
+/*
 // Cards (authentication required)
 Route::middleware('auth')->controller(CardController::class)->group(function () {
     Route::get('/cards', 'index')->name('cards.index');
@@ -30,6 +36,7 @@ Route::middleware('auth')->controller(ItemController::class)->group(function () 
     Route::patch('/api/items/{item}', 'update');     // update item
     Route::delete('/api/items/{item}', 'destroy');   // delete item
 });
+*/
 
 
 // Authentication

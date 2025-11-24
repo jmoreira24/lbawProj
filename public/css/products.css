@@ -1,0 +1,5 @@
+/* Minimal custom CSS for products page */
+.product-img {
+    height: 160px;
+    object-fit: cover;
+}
