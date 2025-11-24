@@ -33,4 +33,16 @@ class ProductController extends Controller
             'categories' => $categories
         ]);
     }
+
+    /**
+     * Display a specific product's details.
+     */
+    public function show(Product $product): View
+    {
+        $product->load('category');
+
+        return view('pages.products.show', [
+            'product' => $product
+        ]);
+    }
 }

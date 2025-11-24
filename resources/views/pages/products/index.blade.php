@@ -47,7 +47,7 @@
                                 <p class="card-text text-truncate">{{ $product->description }}</p>
                                 <div class="mt-auto d-flex justify-content-between align-items-center">
                                     <strong class="text-primary">€{{ number_format($product->price, 2) }}</strong>
-                                    <a href="#" class="btn btn-sm btn-outline-primary">View</a>
+                                    <a href="{{ route('products.show', $product) }}" class="btn btn-sm btn-outline-primary">View</a>
                                 </div>
                             </div>
                         </div>

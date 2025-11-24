@@ -15,6 +15,7 @@ Route::redirect('/', '/products');
 // Products List
 Route::controller(ProductController::class)->group(function () {
     Route::get('/products', 'index')->name('products.index');
+    Route::get('/products/{product}', 'show')->name('products.show');
 });
 
 /*
