@@ -65,12 +65,8 @@ Route::controller(RegisterController::class)->group(function () {
     Route::post('/register', 'register');
 });
 
-//login authentication
-Route::get('/login', [LoginController::class, 'index'])->name('login');
-Route::post('/login', [LoginController::class, 'authenticate']);
 
-
-//Checkout
+// Checkout
 Route::get('/checkout', [CheckoutController::class, 'showForm'])
     ->name('checkout.form')
     ->middleware('auth');
@@ -83,12 +79,12 @@ Route::get('/purchases', [PurchaseController::class, 'index'])
     ->name('purchases.index')
     ->middleware('auth');
 
-//View Profile
+// View Profile
 Route::get('/profile', [CustomerController::class, 'showProfile'])
     ->name('profile.show')
     ->middleware('auth');
 
-//Edit Profile
+// Edit Profile
 Route::get('/profile/edit', [CustomerController::class, 'editProfile'])
     ->name('profile.edit')
     ->middleware('auth');
