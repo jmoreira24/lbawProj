@@ -24,6 +24,10 @@ Route::middleware('auth')->get('/cards/search', [CardController::class, 'search'
 // KEYWORD FILTER SEARCH ROUTE (US17)
 Route::middleware('auth')->get('/cards/filter', [CardController::class, 'filter'])->name('cards.filter');
 
+//exact match filter route (US18)
+Route::middleware('auth')->get('/cards/exact', [CardController::class, 'exact'])->name('cards.exact');
+
+
 // API (authentication required)
 Route::middleware('auth')->controller(CardController::class)->group(function () {
     Route::post('/api/cards', 'store');              // create card

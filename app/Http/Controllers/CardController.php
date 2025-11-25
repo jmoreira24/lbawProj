@@ -131,4 +131,28 @@ class CardController extends Controller
         ]);
     }
 
+        /**
+     * Exact match search (US exact match)
+     */
+    public function exact(Request $request)
+    {
+        Gate::authorize('viewAny', Card::class);
+
+        $search = $request->input('q');
+
+        if(!$search){
+            return redirect()->route('cards.index');
+        }
+
+        $cards = Auth::user()
+            ->cards()
+            ->where('name', '=', $search) // EXACT MATCH
+            ->get();
+
+        return view('pages.cards', [
+            'cards' => $cards
+        ]);
+    }
+
+
 }
