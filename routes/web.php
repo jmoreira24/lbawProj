@@ -16,6 +16,23 @@ use App\Http\Controllers\Auth\LogoutController;
 Route::redirect('/', '/products');
 
 
+// Cards (authentication required)
+Route::middleware('auth')->controller(CardController::class)->group(function () {
+
+    Route::get('/cards', 'index')->name('cards.index');
+
+    // FULL-TEXT SEARCH ROUTE (us19)
+    Route::get('/cards/search', 'search')->name('cards.search');
+
+    // KEYWORD FILTER SEARCH ROUTE (US17)
+    Route::get('/cards/filter', 'filter')->name('cards.filter');
+
+    // exact match filter route (US18)
+    Route::get('/cards/exact', 'exact')->name('cards.exact');
+
+    // IMPORTANT: LAST
+    Route::get('/cards/{card}', 'show')->name('cards.show');
+
 // Product
 Route::controller(ProductController::class)->group(function () {
     // List all products with optional category filtering
@@ -26,6 +43,16 @@ Route::controller(ProductController::class)->group(function () {
 });
 
 
+// API (authentication required)
+Route::middleware('auth')->controller(CardController::class)->group(function () {
+    Route::post('/api/cards', 'store');
+    Route::delete('/api/cards/{card}', 'destroy');
+});
+
+Route::middleware('auth')->controller(ItemController::class)->group(function () {
+    Route::post('/api/cards/{card}/items', 'store');
+    Route::patch('/api/items/{item}', 'update');
+    Route::delete('/api/items/{item}', 'destroy');
 // Shopping Cart
 Route::controller(CartController::class)->group(function () {
     // Display cart
