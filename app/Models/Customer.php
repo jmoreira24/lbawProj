@@ -6,9 +6,13 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class Customer extends Authenticatable
 {
+    // Disable automatic timestamp
     public $timestamps = false;
+    
+    // Explicitly define table name
     protected $table = "customer";
     
+    // Define attributes to be assigned
     protected $fillable = [
         'name',
         'email',
@@ -16,13 +20,15 @@ class Customer extends Authenticatable
         'image_url'
     ];
     
+    // Define which attributes should not be exposed in API responses
     protected $hidden = [
         'password',
         'remember_token',
     ];
     
+    // Define casting of attributes when retrieved
     protected $casts = [
-        'registration_date' => 'date',
-        'is_blocked' => 'boolean'
+        'registration_date' => 'date',     // registration_date to date instance
+        'is_blocked' => 'boolean'          // is_blocked to boolean
     ];
 }

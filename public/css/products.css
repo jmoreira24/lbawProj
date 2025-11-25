@@ -1,5 +1,22 @@
 /* Minimal custom CSS for products page */
 .product-img {
-    height: 160px;
-    object-fit: cover;
+    height: 150px;
+}
+
+/* Category sidebar (text white when selected) */
+.list-group-item.active a {
+    color: white !important;
+}
+
+/* Invert colors of view buttons */
+.btn-outline-primary {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+    color: white;
+}
+
+/* Ensure category and description of all products in row line up */
+.card-title {
+    min-height: 2.5em;
+    overflow: hidden;
 }

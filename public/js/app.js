@@ -1,245 +1,182 @@
+// Get CSRF token from meta tag
+function getCsrfToken() {
+  return document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+}
+
 /**
- * Attach all event listeners to existing DOM elements.
- * Called once when the page loads.
+ * Shopping Cart Page Functionality
  */
-function addEventListeners() {
-  // When an item checkbox is toggled, send an update request
-  document.querySelectorAll('article.card li.item input[type=checkbox]')
-    .forEach(cb => cb.addEventListener('change', sendItemUpdateRequest));
+function initCartPage() {
+  const csrf = getCsrfToken();
+  const badge = document.getElementById('cart-count-badge');
 
-  // When an item form is submitted, create a new item
-  document.querySelectorAll('article.card form.new_item')
-    .forEach(form => form.addEventListener('submit', sendCreateItemRequest));
-
-  // When an item delete link is clicked, delete the item
-  document.querySelectorAll('article.card li a.delete')
-    .forEach(link => link.addEventListener('click', sendDeleteItemRequest));
-
-  // When a card delete link is clicked, delete the card
-  document.querySelectorAll('article.card header a.delete')
-    .forEach(link => link.addEventListener('click', sendDeleteCardRequest));
-
-  // Attach event listener for creating new cards (if the form exists)
-  const cardCreator = document.querySelector('article.card form.new_card');
-  if (cardCreator) {
-    cardCreator.addEventListener('submit', sendCreateCardRequest);
+  // Waits "wait" ms after user stops typing before calling "fn"
+  function debounce(fn, wait) {
+    let t;
+    return function(...args) { clearTimeout(t); t = setTimeout(() => fn.apply(this, args), wait); };
   }
-}
-  
-/**
- * Encode a data object into URL-encoded form data.
- * Example: {a: 1, b: 2} → "a=1&b=2"
- */
-function encodeForAjax(data) {
-  return data ? new URLSearchParams(data).toString() : null;
-}
-  
-/**
- * Send an AJAX request using the Fetch API.
- * Handles CSRF tokens and common headers.
- */
-async function sendAjaxRequest(method, url, data, handler) {
-  try {
-    const response = await fetch(url, {
-      method,
-      headers: {
-        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: data ? encodeForAjax(data) : null,
+
+  // Update quantity via AJAX
+  const qtyInputs = document.querySelectorAll('.cart-qty-input');
+  qtyInputs.forEach(input => {
+    const handler = debounce(function () {
+      const stockMax = parseInt(this.max);
+      const currentQty = parseInt(this.dataset.currentQty);
+      const newQty = parseInt(this.value);
+      
+      // Calculate effective max: stock - (current quantity - 1)
+      // Subtract 1 because the input itself will be this item's new quantity
+      const effectiveMax = stockMax - currentQty + newQty;
+      const actualMax = stockMax;
+      
+      // Enforce stock limit
+      if (newQty > actualMax) {
+        this.value = actualMax;
+        return;
+      }
+      
+      const pid = this.dataset.productId;
+      const qty = this.value;
+      fetch("/cart/update", {
+        method: 'POST',
+        headers: {
+          'X-CSRF-TOKEN': csrf,
+          'Accept': 'application/json',
+        },
+        body: new URLSearchParams({ product_id: pid, quantity: qty })
+      }).then(r => r.json()).then(data => {
+        if (data.success) {
+          if (badge && typeof data.cart_count !== 'undefined') badge.textContent = data.cart_count;
+          const row = input.closest('tr');
+          const lineCell = row.querySelector('.line-total');
+          if (lineCell && typeof data.line_total !== 'undefined') lineCell.textContent = '€' + Number(data.line_total).toFixed(2);
+          const footerTotal = document.getElementById('cart-total-amount');
+          if (footerTotal && typeof data.cart_total !== 'undefined') footerTotal.textContent = '€' + Number(data.cart_total).toFixed(2);
+        }
+      }).catch(console.error);
+    }, 500);
+
+    input.addEventListener('input', handler);
+    input.addEventListener('change', handler);
+  });
+
+  // Remove item via AJAX
+  const removeBtns = document.querySelectorAll('.cart-remove-btn');
+  removeBtns.forEach(btn => {
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      const pid = this.dataset.productId;
+      fetch("/cart/remove", {
+        method: 'POST',
+        headers: {
+          'X-CSRF-TOKEN': csrf,
+          'Accept': 'application/json',
+        },
+        body: new URLSearchParams({ product_id: pid })
+      }).then(r => r.json()).then(data => {
+        if (data.success) {
+          if (badge && typeof data.cart_count !== 'undefined') badge.textContent = data.cart_count;
+          const row = btn.closest('tr');
+          if (row) row.remove();
+          const footerTotal = document.getElementById('cart-total-amount');
+          if (footerTotal && typeof data.cart_total !== 'undefined') footerTotal.textContent = '€' + Number(data.cart_total).toFixed(2);
+          
+          if (data.cart_count === 0) {
+            showEmptyCart();
+          }
+        }
+      }).catch(console.error);
     });
+  });
+}
 
-    if (!response.ok) {
-      // If the server returns an error, refresh the page as fallback
-      window.location = '/';
-      return;
+function showEmptyCart() {
+  const tableContainer = document.querySelector('.table-responsive');
+  const buttonsContainer = document.querySelector('.d-flex.justify-content-end');
+  
+  if (tableContainer) tableContainer.style.display = 'none';
+  if (buttonsContainer) buttonsContainer.style.display = 'none';
+  
+  const container = document.querySelector('.container.my-4');
+  let emptyMsg = container.querySelector('.alert-info');
+  if (!emptyMsg) {
+    emptyMsg = document.createElement('div');
+    emptyMsg.className = 'alert alert-info';
+    emptyMsg.textContent = 'Your cart is empty.';
+    const title = container.querySelector('h4.fw-bold');
+    if (title && title.nextElementSibling) {
+      title.nextElementSibling.insertAdjacentElement('afterend', emptyMsg);
+    } else if (title) {
+      title.insertAdjacentElement('afterend', emptyMsg);
     }
-
-    // Parse JSON response and pass it to the handler
-    const json = await response.json();
-    handler(json);
-  } catch (err) {
-    console.error('Request failed:', err);
-    window.location = '/';
+  } else {
+    emptyMsg.style.display = 'block';
   }
 }
-  
-/**
- * Update the 'done' status of an item when its checkbox is toggled.
- */
-function sendItemUpdateRequest() {
-  const item = this.closest('li.item');
-  const id = item.dataset.id;
-  const checked = this.checked;
-
-  sendAjaxRequest('PATCH', `/api/items/${id}`, { done: checked }, itemUpdatedHandler);
-}
-  
 
 /**
- * Delete an item when the delete link is clicked.
+ * Product Detail Page Functionality
  */
-function sendDeleteItemRequest(event) {
-  event.preventDefault();
-  const id = this.closest('li.item').dataset.id;
-  sendAjaxRequest('DELETE', `/api/items/${id}`, null, itemDeletedHandler);
-}
-  
-/**
- * Create a new item inside a card when the form is submitted.
- */
-function sendCreateItemRequest(event) {
-  event.preventDefault();
-  const cardId = this.closest('article').dataset.id;
-  const description = this.querySelector('input[name=description]').value.trim();
+function initProductDetailPage() {
+  const form = document.getElementById('add-to-cart-form');
+  if (!form) return; // Not on product detail page
 
-  if (description) {
-    sendAjaxRequest('POST', `/api/cards/${cardId}/items`, { description }, itemAddedHandler);
-  }
-}
-  
-/**
- * Delete a card when the delete link in its header is clicked.
- */
-function sendDeleteCardRequest(event) {
-  event.preventDefault();
-  const id = this.closest('article').dataset.id;
-  sendAjaxRequest('DELETE', `/api/cards/${id}`, null, cardDeletedHandler);
-}
-  
-/**
- * Create a new card when the new card form is submitted.
- */
-function sendCreateCardRequest(event) {
-  event.preventDefault();
-  const name = this.querySelector('input[name=name]').value.trim();
+  const csrf = getCsrfToken();
+  const badge = document.getElementById('cart-count-badge');
+  const globalContainer = document.getElementById('global-message-container');
+  const MAX_MESSAGES = 6;
 
-  if (name) {
-    sendAjaxRequest('POST', '/api/cards', { name }, cardAddedHandler);
-  }
-}
-  
-/**
- * Handler: update checkbox state after server confirms change.
- */
-function itemUpdatedHandler(item) {
-  const checkbox = document.querySelector(`li.item[data-id="${item.id}"] input[type=checkbox]`);
-  if (checkbox) checkbox.checked = item.done === "true";
-}
-  
-/**
- * Handler: add a new item to the DOM after server creates it.
- */
-function itemAddedHandler(item) {
-  const newItem = createItem(item);
-  const card = document.querySelector(`article.card[data-id="${item.card_id}"]`);
-  const form = card.querySelector('form.new_item');
-
-  // Insert the new item before the form
-  form.previousElementSibling.append(newItem);
-
-  // Reset the input field
-  form.querySelector('[type=text]').value = "";
-}
-  
-/**
- * Handler: remove the deleted item from the DOM.
- */
-function itemDeletedHandler(item) {
-  document.querySelector(`li.item[data-id="${item.id}"]`)?.remove();
-}
-  
-/**
- * Handler: remove the deleted card from the DOM.
- */
-function cardDeletedHandler(card) {
-  document.querySelector(`article.card[data-id="${card.id}"]`)?.remove();
-}
-  
-/**
- * Handler: add a new card to the DOM after server creates it.
- */
-function cardAddedHandler(card) {
-  const newCard = createCard(card);
-
-  // Reset the "new card" form
-  const form = document.querySelector('article.card form.new_card');
-  form.querySelector('[type=text]').value = "";
-
-  // Insert new card before the "new card" placeholder
-  const placeholder = form.parentElement;
-  placeholder.parentElement.insertBefore(newCard, placeholder);
-
-  // Focus on adding an item inside the new card
-  newCard.querySelector('[type=text]').focus();
-}
-  
-/**
- * Create a new <article> element representing a card.
- * Includes its header, item list, and "add item" form.
- */
-function createCard(card) {
-  const article = document.createElement('article');
-  article.className = 'card';
-  article.dataset.id = card.id;
-  article.innerHTML = `
-    <header>
-      <h2><a href="cards/${card.id}">${card.name}</a></h2>
-      <a href="#" class="delete">&#10761;</a>
-    </header>
-    <ul></ul>
-    <form class="new_item">
-      <input name="description" type="text">
-    </form>
-  `;
-
-  // Attach event listeners to its internal form and delete link
-  article.querySelector('form.new_item')
-    .addEventListener('submit', sendCreateItemRequest);
-
-  article.querySelector('header a.delete')
-    .addEventListener('click', sendDeleteCardRequest);
-
-  return article;
-}
-  
-/**
- * Create a new <li> element representing an item inside a card.
- */
-function createItem(item) {
-  const li = document.createElement('li');
-  li.className = 'item';
-  li.dataset.id = item.id;
-  li.innerHTML = `
-    <label>
-      <input type="checkbox" ${item.done ? 'checked' : ''}>
-      <span>${item.description}</span>
-      <a href="#" class="delete">&#10761;</a>
-    </label>
-  `;
-
-  // Attach event listeners to the checkbox and delete link
-  li.querySelector('input').addEventListener('change', sendItemUpdateRequest);
-  li.querySelector('a.delete').addEventListener('click', sendDeleteItemRequest);
-
-  return li;
-}
-
-/**
- * Normalize checkboxes to their default state after page load
- * (fixes back/forward navigation restoring wrong state).
- */
-function normalizeCheckboxesToServer() {
-  document.querySelectorAll('li.item input[type=checkbox]')
-    .forEach(cb => cb.checked = cb.defaultChecked);
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    
+    const currentMessages = globalContainer.querySelectorAll('.add-to-cart-message');
+    if (currentMessages.length >= MAX_MESSAGES) {
+      currentMessages[0].remove();
+    }
+    
+    const formData = new URLSearchParams(new FormData(form));
+    fetch(form.action, {
+      method: 'POST',
+      headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
+      body: formData
+    }).then(r => r.json()).then(data => {
+      const msgEl = document.createElement('div');
+      msgEl.className = 'alert add-to-cart-message';
+      
+      if (data.success) {
+        msgEl.className += ' alert-success';
+        msgEl.textContent = data.message || 'Added to cart';
+        if (badge && typeof data.cart_count !== 'undefined') badge.textContent = data.cart_count;
+      } else {
+        msgEl.className += ' alert-danger';
+        msgEl.textContent = data.message || 'Could not add to cart';
+      }
+      
+      globalContainer.appendChild(msgEl);
+      setTimeout(() => { msgEl.remove(); }, 2500);
+    }).catch(err => {
+      console.error(err);
+      const msgEl = document.createElement('div');
+      msgEl.className = 'alert alert-danger add-to-cart-message';
+      msgEl.textContent = 'Could not add to cart';
+      globalContainer.appendChild(msgEl);
+      setTimeout(() => { msgEl.remove(); }, 2500);
+    });
+  });
 }
 
 // Run setup when DOM is ready
 document.addEventListener('DOMContentLoaded', () => {
-  normalizeCheckboxesToServer();
-  addEventListeners();
+  initCartPage();
+  initProductDetailPage();
 });
 
-// Also re-run normalization when restoring from bfcache (back/forward navigation)
-window.addEventListener('pageshow', normalizeCheckboxesToServer);
-  
+// Refresh cart badge on page show (handles browser back/forward cache)
+window.addEventListener('pageshow', function (event) {
+  fetch('/cart/summary', { headers: { 'Accept': 'application/json' } })
+    .then(r => r.json())
+    .then(data => {
+      const badge = document.getElementById('cart-count-badge');
+      if (badge && typeof data.cart_count !== 'undefined') badge.textContent = data.cart_count;
+    }).catch(() => {});
+});

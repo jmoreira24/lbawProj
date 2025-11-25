@@ -7,9 +7,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Product extends Model
 {
+    // Disable automatic timestamp
     public $timestamps = false;
+    
+    // Explicitly define table name
     protected $table = "product";
     
+    // Define attributes to be assigned
     protected $fillable = [
         'name',
         'price',
@@ -19,13 +23,14 @@ class Product extends Model
         'category_id'
     ];
     
+    // Define casting of attributes when retrieved
     protected $casts = [
-        'price' => 'decimal:2',
-        'stock' => 'integer',
-        'creation_date' => 'date'
+        'price' => 'decimal:2',      // price to decimal with 2 places
+        'stock' => 'integer',         // stock to an integer
+        'creation_date' => 'date'     // creation_date to a date instance
     ];
     
-    // get the category product belongs to
+    // Get the category product belongs to
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);

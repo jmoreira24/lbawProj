@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Hash;
 
 use Illuminate\View\View;
 
-use App\Models\User;
+use App\Models\Customer;
 
 class RegisterController extends Controller
 {
@@ -42,16 +42,15 @@ class RegisterController extends Controller
             'password' => 'required|min:8|confirmed'
         ]);
 
-        // Create the new user.
-        User::create([
+        // Create the new customer.
+        $customer = Customer::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password)
         ]);
 
-        // Attempt login for the newly registered user.
-        $credentials = $request->only('email', 'password');
-        Auth::attempt($credentials);
+        // Log the newly created customer in.
+        Auth::login($customer);
 
         // Regenerate session for security (protection against session fixation).
         $request->session()->regenerate();

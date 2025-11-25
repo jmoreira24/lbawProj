@@ -1,0 +1,27 @@
+/* Cart table styling */
+.table {
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+/* Cart image cell */
+.cart-image-cell img {
+    max-width: 120px;
+}
+
+/* Quantity input */
+.cart-qty-input {
+    width: 80px;
+}
+
+/* Change checkout button from green to blue */
+.btn-success {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+    color: white;
+}
+
+.btn-success:hover {
+    background-color: #0b5ed7;
+    border-color: #0b5ed7;
+}
