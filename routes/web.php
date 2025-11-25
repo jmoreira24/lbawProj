@@ -18,9 +18,11 @@ Route::middleware('auth')->controller(CardController::class)->group(function () 
     Route::get('/cards/{card}', 'show')->name('cards.show');
 });
 
-// ** FULL-TEXT SEARCH ROUTE **
+//  FULL-TEXT SEARCH ROUTE (us19)
 Route::middleware('auth')->get('/cards/search', [CardController::class, 'search'])->name('cards.search');
 
+// KEYWORD FILTER SEARCH ROUTE (US17)
+Route::middleware('auth')->get('/cards/filter', [CardController::class, 'filter'])->name('cards.filter');
 
 // API (authentication required)
 Route::middleware('auth')->controller(CardController::class)->group(function () {
@@ -49,8 +51,4 @@ Route::controller(RegisterController::class)->group(function () {
     Route::get('/register', 'showRegistrationForm')->name('register');
     Route::post('/register', 'register');
 });
-
-//registration 
-Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
-Route::post('/register', [RegisterController::class, 'register']);
 

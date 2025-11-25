@@ -104,5 +104,31 @@ class CardController extends Controller
             'cards' => $cards
         ]);
     }
-}
 
+        /**
+     * Keyword/Filter search (US17)
+     */
+    public function filter(Request $request)
+    {
+        Gate::authorize('viewAny', Card::class);
+
+        $search = $request->input('q');
+
+        // If empty search, return all cards normally
+        if(!$search){
+            return redirect()->route('cards.index');
+        }
+
+        // Basic keyword search
+        $cards = Auth::user()
+            ->cards()
+            ->where('name', 'ILIKE', "%{$search}%")
+            ->orderBy('name')
+            ->get();
+
+        return view('pages.cards', [
+            'cards' => $cards
+        ]);
+    }
+
+}
