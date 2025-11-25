@@ -29,8 +29,8 @@
             <form method="POST" action="{{ route('profile.update') }}">
                 @csrf
 
-                <div class="mb-3" style="display: flex; align-items: flex-end; gap: 1rem;">
-                    <div style="flex: 1;">
+                <div class="profile-edit-form-group">
+                    <div class="profile-edit-name-field">
                         <label for="name" class="form-label">Full Name</label>
                         <input 
                             type="text" 

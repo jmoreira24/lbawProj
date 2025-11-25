@@ -115,6 +115,36 @@ function showEmptyCart() {
 }
 
 /**
+ * Product Search Form Functionality
+ */
+function initSearchForm() {
+  const searchForm = document.getElementById('searchForm');
+  if (!searchForm) return;
+
+  const searchMode = document.getElementById('searchMode');
+  if (!searchMode) return;
+
+  const keywordRoute = searchForm.dataset.keywordRoute;
+  const exactRoute = searchForm.dataset.exactRoute;
+  const fulltextRoute = searchForm.dataset.fulltextRoute;
+
+  function updateFormAction() {
+    const mode = searchMode.value;
+    
+    if (mode === 'keyword') {
+      searchForm.action = keywordRoute;
+    } else if (mode === 'exact') {
+      searchForm.action = exactRoute;
+    } else if (mode === 'fulltext') {
+      searchForm.action = fulltextRoute;
+    }
+  }
+
+  searchMode.addEventListener('change', updateFormAction);
+  updateFormAction(); // Set initial form action
+}
+
+/**
  * Product Detail Page Functionality
  */
 function initProductDetailPage() {
@@ -167,6 +197,7 @@ function initProductDetailPage() {
 
 // Run setup when DOM is ready
 document.addEventListener('DOMContentLoaded', () => {
+  initSearchForm();
   initCartPage();
   initProductDetailPage();
 });

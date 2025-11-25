@@ -38,7 +38,7 @@ class RegisterController extends Controller
         // Validate registration input.
         $request->validate([
             'name' => 'required|string|max:250',
-            'email' => 'required|email|max:250|unique:users',
+            'email' => 'required|email|max:250|unique:customer,email',
             'password' => 'required|min:8|confirmed'
         ]);
 

@@ -16,43 +16,25 @@ use App\Http\Controllers\Auth\LogoutController;
 Route::redirect('/', '/products');
 
 
-// Cards (authentication required)
-Route::middleware('auth')->controller(CardController::class)->group(function () {
-
-    Route::get('/cards', 'index')->name('cards.index');
-
-    // FULL-TEXT SEARCH ROUTE (us19)
-    Route::get('/cards/search', 'search')->name('cards.search');
-
-    // KEYWORD FILTER SEARCH ROUTE (US17)
-    Route::get('/cards/filter', 'filter')->name('cards.filter');
-
-    // exact match filter route (US18)
-    Route::get('/cards/exact', 'exact')->name('cards.exact');
-
-    // IMPORTANT: LAST
-    Route::get('/cards/{card}', 'show')->name('cards.show');
-
 // Product
 Route::controller(ProductController::class)->group(function () {
     // List all products with optional category filtering
     Route::get('/products', 'index')->name('products.index');
+    
+    // Search products by keyword
+    Route::get('/products/search', 'search')->name('products.search');
+    
+    // Exact match search
+    Route::get('/products/exact', 'exact')->name('products.exact');
+    
+    // Full-text search
+    Route::get('/products/fulltext', 'fulltext')->name('products.fulltext');
     
     // View details of a product
     Route::get('/products/{product}', 'show')->name('products.show');
 });
 
 
-// API (authentication required)
-Route::middleware('auth')->controller(CardController::class)->group(function () {
-    Route::post('/api/cards', 'store');
-    Route::delete('/api/cards/{card}', 'destroy');
-});
-
-Route::middleware('auth')->controller(ItemController::class)->group(function () {
-    Route::post('/api/cards/{card}/items', 'store');
-    Route::patch('/api/items/{item}', 'update');
-    Route::delete('/api/items/{item}', 'destroy');
 // Shopping Cart
 Route::controller(CartController::class)->group(function () {
     // Display cart
@@ -93,11 +75,12 @@ Route::controller(RegisterController::class)->group(function () {
 });
 
 
-// Checkout
+// Checkout form
 Route::get('/checkout', [CheckoutController::class, 'showForm'])
     ->name('checkout.form')
     ->middleware('auth');
 
+// Place order
 Route::post('/checkout', [CheckoutController::class, 'placeOrder'])
     ->name('checkout.place')
     ->middleware('auth');
@@ -106,17 +89,17 @@ Route::get('/purchases', [PurchaseController::class, 'index'])
     ->name('purchases.index')
     ->middleware('auth');
 
-// View Profile
+// View profile
 Route::get('/profile', [CustomerController::class, 'showProfile'])
     ->name('profile.show')
     ->middleware('auth');
 
-// Edit Profile
+// Edit profile
 Route::get('/profile/edit', [CustomerController::class, 'editProfile'])
     ->name('profile.edit')
     ->middleware('auth');
 
+// Update profile
 Route::post('/profile/edit', [CustomerController::class, 'updateProfile'])
     ->name('profile.update')
     ->middleware('auth');
-

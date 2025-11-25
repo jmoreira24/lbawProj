@@ -47,7 +47,7 @@
                                 <strong>Profile Picture:</strong>
                             </div>
                             <div class="col-md-9">
-                                <img src="{{ $customer->image_url }}" alt="Profile" class="img-fluid rounded" style="max-width: 150px;">
+                                <img src="{{ $customer->image_url }}" alt="Profile" class="img-fluid rounded profile-picture">
                             </div>
                         </div>
                     @endif
