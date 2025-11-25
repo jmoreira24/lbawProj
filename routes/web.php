@@ -18,6 +18,9 @@ Route::middleware('auth')->controller(CardController::class)->group(function () 
     Route::get('/cards/{card}', 'show')->name('cards.show');
 });
 
+// ** FULL-TEXT SEARCH ROUTE **
+Route::middleware('auth')->get('/cards/search', [CardController::class, 'search'])->name('cards.search');
+
 
 // API (authentication required)
 Route::middleware('auth')->controller(CardController::class)->group(function () {

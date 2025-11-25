@@ -1,11 +1,15 @@
 @extends('layouts.app')
 
 @section('content')
+
+<form action="{{ route('cards.search') }}" method="GET" style="margin-bottom: 20px;">
+    <input type="text" name="q" placeholder="Search cards...">
+    <button type="submit">Search</button>
+</form>
+
 <section id="cards">
-    {{-- Render each card using the partial --}}
     @each('partials.card', $cards, 'card')
 
-    {{-- Form for creating a new card --}}
     <article class="card">
         <form class="new_card">
             <input type="text" name="name" placeholder="new card">

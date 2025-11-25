@@ -81,4 +81,28 @@ class CardController extends Controller
         $card->delete();
         return response()->json($card);
     }
+
+        /**
+     * Full-text search for cards.
+     */
+    public function search(Request $request)
+    {
+        Gate::authorize('viewAny', Card::class);
+
+        $search = $request->input('q');
+
+        if(!$search){
+            return redirect()->route('cards.index');
+        }
+
+        $cards = Card::whereRaw(
+            "MATCH(name, description) AGAINST (? IN BOOLEAN MODE)",
+            [$search]
+        )->get();
+
+        return view('pages.cards', [
+            'cards' => $cards
+        ]);
+    }
 }
+
