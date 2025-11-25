@@ -1,0 +1,36 @@
+/* Product detail card container */
+.product-detail-card {
+    background-color: white;
+    border-radius: 10px;
+    padding: 2rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* Quantity input */
+.quantity-input {
+    max-width: 120px;
+}
+
+/* Global message positioning */
+#global-message-container {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+}
+
+/* Add to cart message animation*/
+.add-to-cart-message {
+    min-width: 300px;
+    animation: slideIn 0.3s ease-in-out;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(200px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}

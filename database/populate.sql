@@ -1,14 +1,14 @@
 INSERT INTO administrator (email, name, password) VALUES
-('admin1@techflow.com', 'John Smith', '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W'),
-('admin2@techflow.com', 'Sarah Johnson', '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W'),
-('admin3@techflow.com', 'Michael Brown', '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W'),
-('admin4@techflow.com', 'Emily Davis', '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W'),
-('admin5@techflow.com', 'David Wilson', '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W'),
-('admin6@techflow.com', 'Jessica Martinez', '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W'),
-('admin7@techflow.com', 'James Anderson', '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W'),
-('admin8@techflow.com', 'Linda Taylor', '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W'),
-('admin9@techflow.com', 'Robert Thomas', '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W'),
-('admin10@techflow.com', 'Patricia Garcia', '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W');
+('admin1@techflow.com', 'John Smith', '$2y$12$ik4Tgp7nytgMeodoNifebO4enr8ag2RahpgVTeiOnZhkHuU3HOdse'),
+('admin2@techflow.com', 'Sarah Johnson', '$2y$12$ik4Tgp7nytgMeodoNifebO4enr8ag2RahpgVTeiOnZhkHuU3HOdse'),
+('admin3@techflow.com', 'Michael Brown', '$2y$12$ik4Tgp7nytgMeodoNifebO4enr8ag2RahpgVTeiOnZhkHuU3HOdse'),
+('admin4@techflow.com', 'Emily Davis', '$2y$12$ik4Tgp7nytgMeodoNifebO4enr8ag2RahpgVTeiOnZhkHuU3HOdse'),
+('admin5@techflow.com', 'David Wilson', '$2y$12$ik4Tgp7nytgMeodoNifebO4enr8ag2RahpgVTeiOnZhkHuU3HOdse'),
+('admin6@techflow.com', 'Jessica Martinez', '$2y$12$ik4Tgp7nytgMeodoNifebO4enr8ag2RahpgVTeiOnZhkHuU3HOdse'),
+('admin7@techflow.com', 'James Anderson', '$2y$12$ik4Tgp7nytgMeodoNifebO4enr8ag2RahpgVTeiOnZhkHuU3HOdse'),
+('admin8@techflow.com', 'Linda Taylor', '$2y$12$ik4Tgp7nytgMeodoNifebO4enr8ag2RahpgVTeiOnZhkHuU3HOdse'),
+('admin9@techflow.com', 'Robert Thomas', '$2y$12$ik4Tgp7nytgMeodoNifebO4enr8ag2RahpgVTeiOnZhkHuU3HOdse'),
+('admin10@techflow.com', 'Patricia Garcia', '$2y$12$ik4Tgp7nytgMeodoNifebO4enr8ag2RahpgVTeiOnZhkHuU3HOdse');
 
 INSERT INTO category (name) VALUES
 ('Laptops'),

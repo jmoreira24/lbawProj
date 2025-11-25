@@ -1,0 +1,21 @@
+/* Profile page - profile picture max width */
+.profile-picture {
+    max-width: 150px;
+}
+
+/* Profile edit form - flex layout for name input and pfp placeholder */
+.profile-edit-form-group {
+    display: flex;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.profile-edit-name-field {
+    flex: 1;
+}
+
+/* Cards page - form spacing */
+.cards-search-form {
+    margin-bottom: 20px;
+}

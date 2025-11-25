@@ -11,11 +11,11 @@ class Customer extends Authenticatable
 {
     use HasFactory, Notifiable;
 
-    // Specify the table name
-    protected $table = 'customer';
-
     // Disable default created_at and updated_at timestamps
     public $timestamps = false;
+
+    // Specify the table name
+    protected $table = 'customer';
 
     /**
      * The attributes that are mass assignable.
@@ -69,5 +69,13 @@ class Customer extends Authenticatable
     public function scopeBlocked($query)
     {
         return $query->where('is_blocked', true);
+    }
+
+    /**
+     * Get orders for this customer.
+     */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
     }
 }

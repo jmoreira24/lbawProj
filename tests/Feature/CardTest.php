@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use Tests\TestCase;
-use App\Models\User;
+use App\Models\Customer;
 use App\Models\Card;
 
 class CardTest extends TestCase
@@ -25,7 +25,7 @@ class CardTest extends TestCase
     public function test_authenticated_user_can_create_card(): void
     {
         // Grab the demo user from the seed (John Doe)
-        $user = User::firstOrFail();
+        $user = Customer::firstOrFail();
 
         // Act as this user and send a request to create a card
         $response = $this->actingAs($user)->postJson('/api/cards', [
@@ -48,7 +48,7 @@ class CardTest extends TestCase
     public function test_authenticated_user_can_delete_card(): void
     {
         // Grab the demo user from the seed (John Doe)
-        $user = User::firstOrFail();
+        $user = Customer::firstOrFail();
 
         // Insert a temp card owned by this user
         $card = Card::create([
