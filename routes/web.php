@@ -4,6 +4,9 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\CustomerController;
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -71,12 +74,12 @@ Route::post('/checkout', [CheckoutController::class, 'placeOrder'])
     ->name('checkout.place')
     ->middleware('auth');
 
-Route::get('/orders', [PurchaseController::class, 'index'])
-    ->name('orders.index')
+Route::get('/purchases', [PurchaseController::class, 'index'])
+    ->name('purchases.index')
     ->middleware('auth');
 
 //View Profile
-Route::get('/profile', [App\Http\Controllers\CustomerController::class, 'showProfile'])
+Route::get('/profile', [CustomerController::class, 'showProfile'])
     ->name('profile.show')
     ->middleware('auth');
 

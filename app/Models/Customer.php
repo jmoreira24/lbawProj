@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Customer extends Authenticatable
 {
@@ -31,4 +32,9 @@ class Customer extends Authenticatable
         'registration_date' => 'date',     // registration_date to date instance
         'is_blocked' => 'boolean'          // is_blocked to boolean
     ];
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
 }

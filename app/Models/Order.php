@@ -9,15 +9,20 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Order extends Model
 {
     public $timestamps = false;
+    protected $table = 'order';
 
-    protected $fillable = ['user_id', 'total', 'status'];
+    protected $fillable = ['customer_id', 'status', 'total_price'];
 
-    public function user(): BelongsTo
+    protected $casts = [
+        'creation_date' => 'date',
+    ];
+
+    public function customer(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(Customer::class);
     }
 
-    public function items(): HasMany
+    public function orderItems(): HasMany
     {
         return $this->hasMany(OrderItem::class);
     }

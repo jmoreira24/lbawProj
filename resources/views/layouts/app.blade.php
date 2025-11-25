@@ -26,8 +26,17 @@
 
                 <div class="d-flex align-items-center gap-3 position-absolute end-0 pe-3">
                     @auth
-                        <span class="text-white">{{ Auth::user()->name }}</span>
-                        <a class="btn btn-sm btn-outline-light" href="{{ url('/logout') }}">Logout</a>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                {{ Auth::user()->name }}
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{{ route('profile.show') }}">My Profile</a></li>
+                                <li><a class="dropdown-item" href="{{ route('purchases.index') }}">Purchase History</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{{ route('logout') }}">Logout</a></li>
+                            </ul>
+                        </div>
                     @else
                         <a class="btn btn-sm btn-outline-light" href="{{ route('login') }}">Login</a>
                         <a class="btn btn-sm btn-outline-light" href="{{ route('register') }}">Register</a>

@@ -73,7 +73,7 @@
 
         <div class="d-flex justify-content-end">
             <a href="{{ route('products.index') }}" class="btn btn-link me-2">Continue shopping</a>
-            <a href="#" class="btn btn-success">Checkout</a>
+            <a href="{{ route('checkout.form') }}" class="btn btn-success">Checkout</a>
         </div>
     @endif
 </div>

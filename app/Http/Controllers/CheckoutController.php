@@ -2,64 +2,82 @@
 
 namespace App\Http\Controllers;
 
-
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\CartItem;
-
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class CheckoutController extends Controller
 {
-    // GET /checkout
+    private function getCartItems($customerId)
+    {
+        return DB::table('shopping_cart_item as sci')
+            ->join('product as p', 'sci.product_id', '=', 'p.id')
+            ->join('shopping_cart as sc', 'sci.shopping_cart_id', '=', 'sc.id')
+            ->where('sc.customer_id', $customerId)
+            ->select('sci.product_id', 'sci.quantity', 'p.name', 'p.price', 'p.image_url', 'p.stock')
+            ->get();
+    }
+
     public function showForm()
     {
-        $user = Auth::user();
-        $cartItems = CartItem::where('user_id', $user->id)->get();
+        $customer = Auth::user();
+        $cartItems = $this->getCartItems($customer->id);
 
         return view('pages.checkout', [
-            'cartItems' => $cartItems
+            'cartItems' => $cartItems,
+            'totalPrice' => $cartItems->sum(fn($item) => $item->quantity * $item->price),
         ]);
     }
 
-    // POST /checkout
     public function placeOrder(Request $request)
     {
-        $request->validate([
-            'payment_method' => 'required|string',
-            'billing_address' => 'required|string',
-            'shipping_address' => 'required|string'
-        ]);
-
-        $user = Auth::user();
-        $cartItems = CartItem::where('user_id', $user->id)->get();
+        $customer = Auth::user();
+        $cartItems = $this->getCartItems($customer->id);
 
         if ($cartItems->isEmpty()) {
-            return redirect()->route('checkout.form')->with('error', 'Your cart is empty.');
+            return redirect()->route('cart.index')->with('error', 'Your cart is empty.');
         }
 
-        DB::transaction(function () use ($user, $cartItems) {
-            $order = Order::create([
-                'user_id' => $user->id,
-                'total' => $cartItems->sum(fn($item) => $item->quantity * $item->price),
-                'status' => 'Pending',
-            ]);
-
-            foreach ($cartItems as $item) {
-                OrderItem::create([
-                    'order_id' => $order->id,
-                    'product_id' => $item->product_id,
-                    'quantity' => $item->quantity,
-                    'price' => $item->price,
-                ]);
+        // Validate stock availability
+        foreach ($cartItems as $item) {
+            if ($item->quantity > $item->stock) {
+                return redirect()->route('cart.index')
+                    ->with('error', "Product (ID: {$item->product_id}) has insufficient stock.");
             }
+        }
 
-            // Clear cart
-            CartItem::where('user_id', $user->id)->delete();
-        });
+        try {
+            DB::transaction(function () use ($customer, $cartItems) {
+                // Create order with only customer_id (let DB handle defaults)
+                $order = DB::table('order')->insertGetId([
+                    'customer_id' => $customer->id,
+                    'status' => 'processing',
+                ]);
 
-        return redirect()->route('orders.index')->with('success', 'Order placed successfully!');
+                // Create order items (DB trigger will automatically decrease stock)
+                foreach ($cartItems as $item) {
+                    DB::table('order_item')->insert([
+                        'order_id' => $order,
+                        'product_id' => $item->product_id,
+                        'quantity' => $item->quantity,
+                        'unit_price' => $item->price,
+                    ]);
+                }
+
+                // Clear cart
+                DB::table('shopping_cart_item')
+                    ->whereIn('shopping_cart_id', 
+                        DB::table('shopping_cart')->where('customer_id', $customer->id)->pluck('id')
+                    )
+                    ->delete();
+            });
+
+            return redirect()->route('purchases.index')->with('success', 'Order placed successfully!');
+        } catch (\Exception $e) {
+            \Log::error('Checkout error: ' . $e->getMessage() . ' ' . $e->getFile() . ':' . $e->getLine());
+            return redirect()->route('cart.index')->with('error', 'Checkout failed: ' . $e->getMessage());
+        }
     }
 }

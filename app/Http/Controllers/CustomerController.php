@@ -7,35 +7,33 @@ use Illuminate\Support\Facades\Auth;
 
 class CustomerController extends Controller
 {
-
-    //View Profile
+    // View Profile
     public function showProfile()
     {
-        
-        $user = Auth::user();
-        return view('pages.profile', ['user' => $user]);
-        
+        $customer = Auth::user();
+        return view('pages.profile', ['customer' => $customer]);
     }
 
     // Edit Profile
     public function editProfile()
     {
-        $user = Auth::user();
-        return view('pages.profile_edit', ['user' => $user]);
+        $customer = Auth::user();
+        return view('pages.profile_edit', ['customer' => $customer]);
     }
 
+    // Update Profile
     public function updateProfile(Request $request)
     {
-        $user = Auth::user();
+        $customer = Auth::user();
 
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email,' . $user->id,
+            'email' => 'required|email|max:255|unique:customer,email,' . $customer->id,
         ]);
 
-        $user->name = $request->name;
-        $user->email = $request->email;
-        $user->save();
+        $customer->name = $request->name;
+        $customer->email = $request->email;
+        $customer->save();
 
         return redirect()->route('profile.show')->with('success', 'Profile updated successfully.');
     }
