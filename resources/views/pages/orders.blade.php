@@ -58,7 +58,6 @@
             </table>
         </div>
 
-        <!-- Order Modals -->
         @foreach($orders as $order)
             <div class="modal fade" id="orderModal{{ $order->id }}" tabindex="-1">
                 <div class="modal-dialog modal-lg">
