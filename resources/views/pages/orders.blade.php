@@ -7,8 +7,10 @@
 @endpush
 
 @section('content')
-<div class="container my-4">
-    <h4 class="fw-bold">Purchase History</h4>
+<div class="container my-4 wide-container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold mb-0">Purchase History</h4>
+    </div>
 
     @if(session('success'))
         <div class="alert alert-success">{{ session('success') }}</div>
@@ -119,8 +121,17 @@
             </div>
         @endforeach
 
-        <div class="mt-4">
-            <a href="{{ route('products.index') }}" class="btn btn-outline-primary">Continue Shopping</a>
+        <div class="table-responsive">
+            <div class="table-container">
+                <div class="table-cell"></div>
+                <div class="table-cell"></div>
+                <div class="table-cell"></div>
+                <div class="table-cell"></div>
+                <div class="table-cell"></div>
+                <div class="table-cell">
+                    <a href="{{ route('products.index') }}" class="btn btn-success btn-sm">Continue Shopping</a>
+                </div>
+            </div>
         </div>
     @endif
 </div>

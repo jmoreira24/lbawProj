@@ -1,0 +1,21 @@
+/* Header title link */
+header h1 a {
+    text-decoration: none;
+    color: white;
+}
+
+/* Search bar container */
+.header-search-container {
+    flex-grow: 1;
+    max-width: 600px;
+}
+
+/* Search input styling */
+.header-search-input {
+    border-radius: 25px;
+}
+
+/* Header buttons and menu container */
+.header-actions {
+    gap: 1rem;
+}

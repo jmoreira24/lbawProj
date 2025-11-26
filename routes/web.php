@@ -21,46 +21,49 @@ Route::redirect('/', '/products');
 // Product
 Route::controller(ProductController::class)->group(function () {
     // List all products with optional category filtering
-    Route::get('/products', 'index')->name('products.index');
+    Route::get('/products', 'displayProductList')->name('products.index');
+    
+    // Smart/unified search - real-time AJAX search
+    Route::get('/products/api/search', 'unifiedSearch')->name('products.api.search');
     
     // Search products by keyword
-    Route::get('/products/search', 'search')->name('products.search');
+    Route::get('/products/search', 'keyword')->name('products.search');
     
     // Exact match search
-    Route::get('/products/exact', 'exact')->name('products.exact');
+    Route::get('/products/exact', 'exactMatch')->name('products.exact');
     
     // Full-text search
-    Route::get('/products/fulltext', 'fulltext')->name('products.fulltext');
+    Route::get('/products/fulltext', 'fulltextSearch')->name('products.fulltext');
     
     // View details of a product
-    Route::get('/products/{product}', 'show')->name('products.show');
+    Route::get('/products/{product}', 'displayProduct')->name('products.show')->where('product', '[0-9]+');
 });
 
 
 // Shopping Cart
 Route::controller(CartController::class)->group(function () {
     // Display cart
-    Route::get('/cart', 'index')->name('cart.index');
+    Route::get('/cart', 'displayCart')->name('cart.index');
     
     // Get cart summary as JSON
-    Route::get('/cart/summary', 'summary')->name('cart.summary');
+    Route::get('/cart/summary', 'cartSummary')->name('cart.summary');
     
     // Add item
-    Route::post('/cart/add', 'add')->name('cart.add');
+    Route::post('/cart/add', 'addItem')->name('cart.add');
     
     // Update quantity
-    Route::post('/cart/update', 'update')->name('cart.update');
+    Route::post('/cart/update', 'updateQuantity')->name('cart.update');
     
     // Remove an item
-    Route::post('/cart/remove', 'remove')->name('cart.remove');
+    Route::post('/cart/remove', 'removeItem')->name('cart.remove');
     
     // Clear all items
-    Route::post('/cart/clear', 'clear')->name('cart.clear');
+    Route::post('/cart/clear', 'clearCart')->name('cart.clear');
 });
 
 
 // Login
-Route::controller(LoginController::class)->group(function () {
+Route::controller(LoginController::class)->middleware('guest')->group(function () {
     Route::get('/login', 'showLoginForm')->name('login');
     Route::post('/login', 'authenticate');
 });
@@ -71,7 +74,7 @@ Route::controller(LogoutController::class)->group(function () {
 });
 
 // Registration
-Route::controller(RegisterController::class)->group(function () {
+Route::controller(RegisterController::class)->middleware('guest')->group(function () {
     Route::get('/register', 'showRegistrationForm')->name('register');
     Route::post('/register', 'register');
 });
@@ -86,23 +89,26 @@ Route::post('/checkout', [CheckoutController::class, 'placeOrder'])
     ->name('checkout.place')
     ->middleware('auth');
 
-Route::get('/purchases', [PurchaseController::class, 'index'])
-    ->name('purchases.index')
+Route::get('/orders', [PurchaseController::class, 'index'])
+    ->name('orders.index')
+    ->middleware('auth');
+
+Route::get('/orders/{id}', [PurchaseController::class, 'show'])
+    ->name('orders.show')
     ->middleware('auth');
 
 // View profile
-Route::get('/profile', [CustomerController::class, 'showProfile'])
-    ->name('profile.show')
+Route::get('/customer/{id}', [CustomerController::class, 'showProfile'])
+    ->name('customer.show')
     ->middleware('auth');
 
 // Edit profile
-Route::get('/profile/edit', [CustomerController::class, 'editProfile'])
-    ->name('profile.edit')
+Route::get('/customer/{id}/edit', [CustomerController::class, 'editProfile'])
+    ->name('customer.edit')
     ->middleware('auth');
 
-// Update profile
-Route::post('/profile/edit', [CustomerController::class, 'updateProfile'])
-    ->name('profile.update')
+Route::post('/customer/{id}/edit', [CustomerController::class, 'updateProfile'])
+    ->name('customer.update')
     ->middleware('auth');
 
 // Admin Authentication
@@ -111,15 +117,15 @@ Route::controller(AdminLoginController::class)->group(function () {
     Route::post('/admin/login', 'authenticate')->name('admin.login');
 });
 
-// Admin Routes (authentication + admin middleware required)
+// Admin Routes (protected by IsAdmin middleware)
 Route::middleware('isAdmin')->prefix('admin')->name('admin.')->group(function () {
     Route::controller(AdminController::class)->group(function () {
-        Route::get('/customers', 'index')->name('customers.index');
-        Route::get('/customers/create', 'create')->name('customers.create');
-        Route::post('/customers', 'store')->name('customers.store');
-        Route::get('/customers/{id}', 'show')->name('customers.show');
-        Route::get('/customers/{id}/edit', 'edit')->name('customers.edit');
-        Route::put('/customers/{id}', 'update')->name('customers.update');
+        Route::get('/customers', 'listCustomer')->name('customers.index');
+        Route::get('/customers/create', 'createCustomer')->name('customers.create');
+        Route::post('/customers', 'storeCustomer')->name('customers.store');
+        Route::get('/customers/{id}', 'showCustomer')->name('customers.show');
+        Route::get('/customers/{id}/edit', 'editCustomer')->name('customers.edit');
+        Route::put('/customers/{id}', 'updateCustomer')->name('customers.update');
         Route::post('/customers/{id}/toggle-block', 'toggleBlock')->name('customers.toggleBlock');
     });
 });

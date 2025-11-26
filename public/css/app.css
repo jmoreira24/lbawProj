@@ -1,9 +1,7 @@
 body {
     background-color: #efefef;
-  }
+}
 
 main > header {
-  background-color: #0d6efd;
-  margin: 1em;
-  border-radius: 10px;
+    background-color: #0d6efd;
 }

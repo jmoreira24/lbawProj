@@ -33,7 +33,7 @@
                         </div>
 
                         <div class="mb-3">
-                            <label for="email" class="form-label">E-Mail Address</label>
+                            <label for="email" class="form-label">Email Address</label>
                             <input
                                 id="email"
                                 type="email"

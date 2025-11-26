@@ -33,6 +33,12 @@ class CheckoutController extends Controller
 
     public function placeOrder(Request $request)
     {
+        $request->validate([
+            'payment_method' => 'required|string',
+            'billing_address' => 'required|string',
+            'shipping_address' => 'required|string'
+        ]);
+
         $customer = Auth::user();
         $cartItems = $this->getCartItems($customer->id);
 
@@ -40,7 +46,7 @@ class CheckoutController extends Controller
             return redirect()->route('cart.index')->with('error', 'Your cart is empty.');
         }
 
-        // Validate stock availability
+        // Validate stock availability for all items before creating order
         foreach ($cartItems as $item) {
             if ($item->quantity > $item->stock) {
                 return redirect()->route('cart.index')
@@ -48,36 +54,24 @@ class CheckoutController extends Controller
             }
         }
 
-        try {
-            DB::transaction(function () use ($customer, $cartItems) {
-                // Create order with only customer_id (let DB handle defaults)
-                $order = DB::table('order')->insertGetId([
-                    'customer_id' => $customer->id,
-                    'status' => 'processing',
+        DB::transaction(function () use ($user, $cartItems) {
+            $order = Order::create([
+                'user_id' => $user->id,
+                'total' => $cartItems->sum(fn($item) => $item->quantity * $item->price),
+                'status' => 'Pending',
+            ]);
+
+            foreach ($cartItems as $item) {
+                OrderItem::create([
+                    'order_id' => $order->id,
+                    'product_id' => $item->product_id,
+                    'quantity' => $item->quantity,
+                    'price' => $item->price,
                 ]);
+            }
 
-                // Create order items (DB trigger will automatically decrease stock)
-                foreach ($cartItems as $item) {
-                    DB::table('order_item')->insert([
-                        'order_id' => $order,
-                        'product_id' => $item->product_id,
-                        'quantity' => $item->quantity,
-                        'unit_price' => $item->price,
-                    ]);
-                }
-
-                // Clear cart
-                DB::table('shopping_cart_item')
-                    ->whereIn('shopping_cart_id', 
-                        DB::table('shopping_cart')->where('customer_id', $customer->id)->pluck('id')
-                    )
-                    ->delete();
-            });
-
-            return redirect()->route('purchases.index')->with('success', 'Order placed successfully!');
-        } catch (\Exception $e) {
-            \Log::error('Checkout error: ' . $e->getMessage() . ' ' . $e->getFile() . ':' . $e->getLine());
-            return redirect()->route('cart.index')->with('error', 'Checkout failed: ' . $e->getMessage());
-        }
+            // Clear cart
+            CartItem::where('user_id', $user->id)->delete();
+        });
     }
 }

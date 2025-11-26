@@ -11,35 +11,31 @@ use Illuminate\View\View;
 
 class ProductController extends Controller
 {
-    // Displays all products with optional filtering by category
-    public function index(Request $request): View
+    public function displayProductList(Request $request): View
     {
-        // Start query for products with their category relationship
         $query = Product::with('category');
 
-        // Filter by category if provided
+        // Apply category filter if provided
         if ($request->filled('category')) {
             $query->where('category_id', $request->input('category'));
         }
 
-        // Order products by creation date in descending order (newest first)
+        // Newest products first
         $query->orderBy('creation_date', 'desc');
 
-        // Paginate 12 results per page (6 per row, 2 rows)
+        // 12 items per page
         $products = $query->paginate(12)->appends($request->except('page'));
         
-        // Retrieve all categories
+        // Retrieve all categories for the filter sidebar
         $categories = Category::all();
 
-        // Return the products index view with paginated products and categories
         return view('pages.products.index', [
             'products' => $products,
             'categories' => $categories
         ]);
     }
 
-    // Display a product's details
-    public function show(Product $product): View
+    public function displayProduct(Product $product): View
     {
         $product->load('category');
 
@@ -48,20 +44,33 @@ class ProductController extends Controller
         ]);
     }
 
-    /**
-     * Keyword/Filter search for products (US17)
-     */
-    public function search(Request $request): View
+    public function keyword(Request $request)
     {
         $search = $request->input('q');
         $categories = Category::all();
 
         // If empty search, show all products
         if (!$search) {
-            $products = Product::with('category')
+            $query = Product::with('category');
+            
+            // Apply category filter if provided
+            if ($request->filled('category')) {
+                $query->where('category_id', $request->input('category'));
+            }
+            
+            $products = $query
                 ->orderBy('creation_date', 'desc')
                 ->paginate(12)
                 ->appends($request->except('page'));
+            
+            // Return JSON for AJAX requests
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'products' => $products->items(),
+                    'total' => $products->total(),
+                    'has_more' => $products->hasMorePages()
+                ]);
+            }
             
             return view('pages.products.index', [
                 'products' => $products,
@@ -69,13 +78,31 @@ class ProductController extends Controller
             ]);
         }
 
-        // Basic keyword search - partial match using ILIKE on name and description
-        $products = Product::with('category')
-            ->where('name', 'ILIKE', "%{$search}%")
-            ->orWhere('description', 'ILIKE', "%{$search}%")
+        // Partial match using ILIKE on name and description
+        $query = Product::with('category')
+            ->where(function($q) use ($search) {
+                $q->where('name', 'ILIKE', "%{$search}%")
+                  ->orWhere('description', 'ILIKE', "%{$search}%");
+            });
+        
+        // Apply category filter if provided
+        if ($request->filled('category')) {
+            $query->where('category_id', $request->input('category'));
+        }
+        
+        $products = $query
             ->orderBy('creation_date', 'desc')
             ->paginate(12)
             ->appends($request->except('page'));
+
+        // Return JSON for AJAX requests
+        if ($request->wantsJson()) {
+            return response()->json([
+                'products' => $products->items(),
+                'total' => $products->total(),
+                'has_more' => $products->hasMorePages()
+            ]);
+        }
 
         return view('pages.products.index', [
             'products' => $products,
@@ -84,10 +111,7 @@ class ProductController extends Controller
         ]);
     }
 
-    /**
-     * Exact match search for products (US18)
-     */
-    public function exact(Request $request): View
+    public function exactMatch(Request $request)
     {
         $query = Product::with('category');
         $search = $request->input('q');
@@ -98,16 +122,34 @@ class ProductController extends Controller
             $query->orderBy('creation_date', 'desc');
             $products = $query->paginate(12)->appends($request->except('page'));
             
+            // Return JSON for AJAX requests
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'products' => $products->items(),
+                    'total' => $products->total(),
+                    'has_more' => $products->hasMorePages()
+                ]);
+            }
+            
             return view('pages.products.index', [
                 'products' => $products,
                 'categories' => $categories
             ]);
         }
 
-        // Exact match search
+        // Exact match search on product name only
         $query->where('name', '=', $search);
 
         $products = $query->orderBy('creation_date', 'desc')->paginate(12)->appends($request->except('page'));
+
+        // Return JSON for AJAX requests
+        if ($request->wantsJson()) {
+            return response()->json([
+                'products' => $products->items(),
+                'total' => $products->total(),
+                'has_more' => $products->hasMorePages()
+            ]);
+        }
 
         return view('pages.products.index', [
             'products' => $products,
@@ -117,10 +159,7 @@ class ProductController extends Controller
         ]);
     }
 
-    /**
-     * Full-text search for products (US19)
-     */
-    public function fulltext(Request $request): View
+    public function fulltextSearch(Request $request)
     {
         $search = $request->input('q');
         $categories = Category::all();
@@ -132,24 +171,105 @@ class ProductController extends Controller
                 ->paginate(12)
                 ->appends($request->except('page'));
             
+            // Return JSON for AJAX requests
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'products' => $products->items(),
+                    'total' => $products->total(),
+                    'has_more' => $products->hasMorePages()
+                ]);
+            }
+            
             return view('pages.products.index', [
                 'products' => $products,
                 'categories' => $categories
             ]);
         }
 
-        // Full-text search using PostgreSQL tsvector
+        // Full-text search using tsvector and plainto_tsquery (natural language query parsing)
         $products = Product::with('category')
             ->whereRaw("tsvectors @@ plainto_tsquery('english', ?)", [$search])
             ->orderBy('creation_date', 'desc')
             ->paginate(12)
             ->appends($request->except('page'));
 
+        // Return JSON for AJAX requests
+        if ($request->wantsJson()) {
+            return response()->json([
+                'products' => $products->items(),
+                'total' => $products->total(),
+                'has_more' => $products->hasMorePages()
+            ]);
+        }
+
         return view('pages.products.index', [
             'products' => $products,
             'categories' => $categories,
             'search' => $search,
             'fulltext' => true
+        ]);
+    }
+
+    public function unifiedSearch(Request $request)
+    {
+        $search = $request->input('q', '');
+
+         // Empty search returns all products
+         if (!$search) {
+             return response()->json([
+                 'products' => [],
+                 'total' => 0,
+                 'has_more' => false
+             ]);
+        }
+
+        if (!$search) {
+            $products = Product::with('category')
+                ->orderBy('creation_date', 'desc')
+                ->limit(12)
+                ->get();
+            
+            return response()->json([
+                'products' => $products,
+                'total' => $products->count(),
+                'has_more' => false
+            ]);
+        }
+
+        // Check if search is quoted (indicates user wants exact match)
+        $isExactMatch = (str_starts_with($search, '"') && str_ends_with($search, '"'));
+        
+        if ($isExactMatch) {
+            // Perform exact match (without the quotes)
+            $cleanSearch = trim($search, '"');
+            $products = Product::with('category')
+                ->where('name', 'ILIKE', $cleanSearch)
+                ->orderBy('creation_date', 'desc')
+                ->limit(12)
+                ->get();
+        } else {
+            // Try full-text search
+            $products = Product::with('category')
+                ->whereRaw("tsvectors @@ plainto_tsquery('english', ?)", [$search])
+                ->orderBy('creation_date', 'desc')
+                ->limit(12)
+                ->get();
+
+            // Try keyword search if no full-text results found
+            if ($products->isEmpty()) {
+                $products = Product::with('category')
+                    ->where('name', 'ILIKE', "%{$search}%")
+                    ->orWhere('description', 'ILIKE', "%{$search}%")
+                    ->orderBy('creation_date', 'desc')
+                    ->limit(12)
+                    ->get();
+            }
+        }
+
+        return response()->json([
+            'products' => $products,
+            'total' => $products->count(),
+            'has_more' => false
         ]);
     }
 }

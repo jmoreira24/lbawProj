@@ -53,7 +53,3 @@
 </div>
 
 @endsection
-
-@push('scripts')
-    <script src="{{ asset('js/product-detail.js') }}" defer></script>
-@endpush

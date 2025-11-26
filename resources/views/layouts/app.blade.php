@@ -17,23 +17,36 @@
         <!-- Scripts -->
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" defer></script>
         <script src="{{ asset('js/app.js') }}" defer></script>
-        <script src="{{ asset('js/cart-badge.js') }}" defer></script>
         @stack('scripts')
     </head>
     <body>
         <main>
-            <header class="d-flex align-items-center justify-content-center p-3 border-bottom position-relative">
-                <h1 class="m-0 text-center"><a href="{{ route('products.index') }}" class="text-decoration-none text-white">TechFlow</a></h1>
+            <header class="d-flex align-items-center justify-content-between p-3 border-bottom">
+                <h1><a href="{{ route('products.index') }}">TechFlow</a></h1>
 
-                <div class="d-flex align-items-center gap-3 position-absolute end-0 pe-3">
+                <!-- Search Bar -->
+                @if(Route::is('products.index') || Route::is('products.search') || Route::is('products.exact') || Route::is('products.fulltext'))
+                <div class="header-search-container">
+                    <input 
+                        type="text" 
+                        id="headerSearchInput"
+                        class="form-control header-search-input" 
+                        placeholder="Search products..."
+                        value="{{ $search ?? '' }}"
+                        autocomplete="off"
+                    >
+                </div>
+                @endif
+
+                <div class="d-flex align-items-center header-actions">
                     @auth
                         <div class="dropdown">
                             <button class="btn btn-sm btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
                                 {{ Auth::user()->name }}
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end">
-                                <li><a class="dropdown-item" href="{{ route('profile.show') }}">My Profile</a></li>
-                                <li><a class="dropdown-item" href="{{ route('purchases.index') }}">Purchase History</a></li>
+                                <li><a class="dropdown-item" href="{{ route('customer.show', Auth::user()->id) }}">My Profile</a></li>
+                                <li><a class="dropdown-item" href="{{ route('orders.index') }}">Purchase History</a></li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li><a class="dropdown-item" href="{{ route('logout') }}">Logout</a></li>
                             </ul>

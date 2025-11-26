@@ -1,21 +1,32 @@
-/* Profile page - profile picture max width */
-.profile-picture {
-    max-width: 150px;
+/* Centered container with max width */
+.centered-container {
+    max-width: 700px;
+
 }
 
-/* Profile edit form - flex layout for name input and pfp placeholder */
+/* Profile picture - circular with fixed dimensions */
+.profile-picture {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+}
+
+/* Profile name heading */
+.profile-name {
+    font-size: 1.2rem;
+}
+
+/* Inline form (used for toggle block button) */
+.inline-form {
+    display: inline;
+}
+
+/* Profile edit form - more space between name field and button */
 .profile-edit-form-group {
-    display: flex;
-    align-items: flex-end;
-    gap: 1rem;
     margin-bottom: 1rem;
 }
 
+/* Profile edit name field - takes up remaining space in flex container */
 .profile-edit-name-field {
     flex: 1;
-}
-
-/* Cards page - form spacing */
-.cards-search-form {
-    margin-bottom: 20px;
 }

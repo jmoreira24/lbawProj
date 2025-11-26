@@ -8,50 +8,6 @@
 
 @section('content')
 <div class="container-fluid my-4">
-    <!-- Search Bar -->
-    <div class="row mb-4">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-body">
-                    <form method="GET" id="searchForm" class="d-flex gap-2 align-items-end" action="{{ route('products.search') }}" data-keyword-route="{{ route('products.search') }}" data-exact-route="{{ route('products.exact') }}" data-fulltext-route="{{ route('products.fulltext') }}">
-                        <div class="flex-grow-1">
-                            <label for="searchInput" class="form-label mb-1"><strong>Search Products</strong></label>
-                            <input 
-                                type="text" 
-                                id="searchInput"
-                                name="q" 
-                                class="form-control" 
-                                placeholder="Search products..."
-                                value="{{ $search ?? '' }}"
-                            >
-                        </div>
-                        <div>
-                            <label for="searchMode" class="form-label mb-1"><strong>Search Mode</strong></label>
-                            <select name="mode" id="searchMode" class="form-select">
-                                <option value="keyword" {{ (isset($exact) || isset($fulltext)) ? '' : 'selected' }}>Keyword</option>
-                                <option value="exact" {{ isset($exact) ? 'selected' : '' }}>Exact Match</option>
-                                <option value="fulltext" {{ isset($fulltext) ? 'selected' : '' }}>Full-text</option>
-                            </select>
-                        </div>
-                        <button type="submit" class="btn btn-primary h-100">Search</button>
-                    </form>
-                    @if(isset($search) && $search)
-                        <p class="text-muted small mt-2">
-                            Results for "<strong>{{ $search }}</strong>"
-                            @if(isset($exact))
-                                (Exact Match)
-                            @elseif(isset($fulltext))
-                                (Full-text Search)
-                            @else
-                                (Keyword Search)
-                            @endif
-                        </p>
-                    @endif
-                </div>
-            </div>
-        </div>
-    </div>
-
     <div class="row">
         <aside class="col-md-2 mb-4 mb-md-0">
             <div class="card">
@@ -69,7 +25,7 @@
             </div>
         </aside>
         <div class="col-md-10">
-            <div class="row g-3">
+            <div class="row g-3" id="productsContainer">
                 @forelse ($products as $product)
                     <div class="col-12 col-sm-6 col-md-4 col-lg-2">
                         <div class="card h-100 d-flex flex-column">
@@ -105,7 +61,7 @@
                     </div>
                 @endforelse
             </div>
-            <div class="mt-4">
+            <div class="mt-4" id="paginationContainer">
                 {{ $products->links() }}
             </div>
         </div>

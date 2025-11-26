@@ -20,7 +20,7 @@
                         @csrf
 
                         <div class="mb-3">
-                            <label for="email" class="form-label">E-mail Address</label>
+                            <label for="email" class="form-label">Email Address</label>
                             <input
                                 id="email"
                                 name="email"
@@ -54,20 +54,6 @@
                                     {{ $message }}
                                 </div>
                             @enderror
-                        </div>
-
-                        <div class="mb-3 form-check">
-                            <input
-                                type="checkbox"
-                                class="form-check-input"
-                                id="remember"
-                                name="remember"
-                                value="1"
-                                @checked(old('remember'))
-                            >
-                            <label class="form-check-label" for="remember">
-                                Remember me
-                            </label>
                         </div>
 
                         <button type="submit" class="btn btn-primary w-100 mb-3">Login</button>

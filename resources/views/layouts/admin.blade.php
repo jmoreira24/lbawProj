@@ -5,42 +5,49 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>@yield('title', 'Admin Panel - ' . config('app.name', 'Laravel'))</title>
+        <title>@yield('title', 'Admin - ' . config('app.name', 'Laravel'))</title>
 
-        <!-- Styles -->
-        <link rel="stylesheet" href="{{ asset('css/milligram.css') }}">
+        <!-- Styles: Bootstrap + app CSS -->
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
         <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+        <link rel="stylesheet" href="{{ asset('css/header.css') }}">
+        <link rel="stylesheet" href="{{ asset('css/inline-styles.css') }}">
         @stack('styles')
 
         <!-- Scripts -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" defer></script>
         <script src="{{ asset('js/app.js') }}" defer></script>
         @stack('scripts')
     </head>
     <body>
         <main>
-            <header>
-                <h1><a href="{{ route('admin.customers.index') }}">Admin Panel</a></h1>
+            <!-- Same Header as Main App -->
+            <header class="d-flex align-items-center justify-content-between p-3 border-bottom">
+                <h1><a href="{{ route('admin.customers.index') }}">TechFlow</a></h1>
 
-                @auth('admin')
-                    <a class="button" href="{{ url('/logout') }}"> Logout </a> 
-                    <span>{{ Auth::guard('admin')->user()->name }} (Admin)</span>
-                @endauth
+                <div class="d-flex align-items-center header-actions">
+                    @auth('admin')
+                        <span class="text-white" style="padding: 0.375rem 0.75rem; font-size: 0.875rem;">
+                            {{ Auth::guard('admin')->user()->name }}
+                        </span>
+                        <a href="{{ route('logout') }}" class="btn btn-sm btn-outline-light">Logout</a>
+                    @endauth
+                </div>
             </header>
 
-            <nav>
-                <a href="{{ route('admin.customers.index') }}">Customers</a>
-            </nav>
-
-            <section id="content">
+            <!-- Alerts and Content -->
+            <section id="content" class="container-fluid py-4">
                 @if(session('success'))
-                    <div class="alert alert-success">
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
                         {{ session('success') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                     </div>
                 @endif
 
                 @if(session('error'))
-                    <div class="alert alert-error">
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
                         {{ session('error') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                     </div>
                 @endif
 

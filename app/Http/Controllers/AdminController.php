@@ -3,29 +3,29 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
+use App\Models\Administrator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
 {
-    /**
-     * Display a listing of customers with search functionality.
-     */
-    public function index(Request $request)
+    public function listCustomer(Request $request)
     {
         $query = Customer::query();
 
-        // Search functionality
+        // Apply search filter if provided
         if ($request->has('search') && $request->search != '') {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'ILIKE', "%{$search}%")
-                  ->orWhere('email', 'ILIKE', "%{$search}%");
+                  ->orWhere('email', 'ILIKE', "%{$search}%")
+                  ->orWhere('id', 'ILIKE', "%{$search}%");
             });
         }
 
-        // Filter by status
+        // Apply status filter if provided
         if ($request->has('status')) {
             if ($request->status === 'blocked') {
                 $query->blocked();
@@ -34,24 +34,34 @@ class AdminController extends Controller
             }
         }
 
-        $customers = $query->orderBy('registration_date', 'desc')->paginate(15);
+        // Newest registration date first
+        $customers = $query->orderBy('registration_date', 'desc')->paginate(10);
 
-        return view('admin.customers.index', compact('customers'));
+        // Return JSON for AJAX requests
+        if ($request->wantsJson()) {
+            return response()->json([
+                'customers' => $customers->items(),
+                'pagination' => [
+                    'current_page' => $customers->currentPage(),
+                    'last_page' => $customers->lastPage(),
+                    'total' => $customers->total(),
+                ]
+            ]);
+        }
+
+        return view('admin.customers.index', ['customers' => $customers]);
     }
 
-    /**
-     * Show the form for creating a new customer.
-     */
-    public function create()
+    // Show the form for creating«
+    public function createCustomer()
     {
         return view('admin.customers.create');
     }
 
-    /**
-     * Store a newly created customer in the database.
-     */
-    public function store(Request $request)
+    // Store customer in the database
+    public function storeCustomer(Request $request)
     {
+        // Rules for validation
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:customer,email',
@@ -65,32 +75,23 @@ class AdminController extends Controller
 
         Customer::create($validated);
 
-        return redirect()->route('admin.customers.index')
-            ->with('success', 'Customer created successfully.');
+        return redirect()->route('admin.customers.index');
     }
 
-    /**
-     * Display the specified customer.
-     */
-    public function show($id)
+    public function showCustomer($id)
+    {
+        // Throws 404 error if not found
+        $customer = Customer::findOrFail($id);
+        return view('admin.customers.show', ['customer' => $customer]);
+    }
+
+    public function editCustomer($id)
     {
         $customer = Customer::findOrFail($id);
-        return view('admin.customers.show', compact('customer'));
+        return view('admin.customers.edit', ['customer' => $customer]);
     }
 
-    /**
-     * Show the form for editing the specified customer.
-     */
-    public function edit($id)
-    {
-        $customer = Customer::findOrFail($id);
-        return view('admin.customers.edit', compact('customer'));
-    }
-
-    /**
-     * Update the specified customer in the database.
-     */
-    public function update(Request $request, $id)
+    public function updateCustomer(Request $request, $id)
     {
         $customer = Customer::findOrFail($id);
 
@@ -101,6 +102,7 @@ class AdminController extends Controller
             'image_url' => 'nullable|url',
         ]);
 
+        // If not provided old one stays
         if (!empty($validated['password'])) {
             $validated['password'] = Hash::make($validated['password']);
         } else {
@@ -109,13 +111,9 @@ class AdminController extends Controller
 
         $customer->update($validated);
 
-        return redirect()->route('admin.customers.index')
-            ->with('success', 'Customer updated successfully.');
+        return redirect()->route('admin.customers.index')->with('success', 'Customer updated successfully.');
     }
 
-    /**
-     * Toggle the blocked status of a customer.
-     */
     public function toggleBlock($id)
     {
         $customer = Customer::findOrFail($id);
@@ -124,7 +122,10 @@ class AdminController extends Controller
 
         $status = $customer->is_blocked ? 'blocked' : 'unblocked';
         
-        return redirect()->back()
-            ->with('success', "Customer has been {$status}.");
+        return response()->json([
+                'success' => true,
+                'customer' => $customer,
+                'message' => "Customer has been {$status}."
+            ]);
     }
 }

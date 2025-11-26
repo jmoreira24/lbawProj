@@ -237,7 +237,7 @@ paths:
         '200':
           description: 'Ok. Show edit profile page'
 
-    post: 
+    put: 
       operationId: R110
       summary: 'R110: Edit Profile Action'
       description: 'Processes profile edit form submission. Access: OWN'
@@ -405,7 +405,7 @@ paths:
           description: 'Ok. Show product details page'
 
   #### Search Products API ####
-  /api/products/search:
+  /products/api/search:
     get:
       operationId: R204
       summary: 'R204: Search Products API'
@@ -462,41 +462,6 @@ paths:
                   price: 1099.99
                   image_url: 'https://example.com/image2.jpg'
                   stock: 50
-
-  #### Show Categories ####
-
-  /categories:
-    get:
-      operationId: R205
-      summary: 'R205: Show Categories'
-      description: 'Show all product categories. Access: VST'
-      tags:
-        - 'M02: Products and Categories'
-      responses:
-        '200':
-          description: 'Ok. Show categories page'
-
-  #### Show Category Products ####
-
-  /categories/{id}:
-    get:
-      operationId: R206
-      summary: 'R206: Show Category Products'
-      description: 'Show products in a specific category. Access: VST'
-      tags:
-        - 'M02: Products and Categories'
-      parameters:
-        - in: path
-          name: id
-          schema:
-            type: integer
-          required: true
-          description: 'Category ID'
-      responses:
-        '200':
-          description: 'Ok. Show category products page'
-
-
 
   ######################### M03: Shopping Cart and Wishlist #########################
 
@@ -1411,13 +1376,13 @@ paths:
                   description: 'Failed to update order status. Redirect to orders list.'
                   value: '/admin/orders'
 
-  #### Manage Users ####
+  #### Manage Customers ####
 
-  /admin/users:
+  /admin/customers:
     get:
       operationId: R714
-      summary: 'R714: Manage Users'
-      description: 'Show list of users for management. Access: ADM'
+      summary: 'R714: Manage customers'
+      description: 'Show list of customers for management. Access: ADM'
       tags:
         - 'M07: Administration'
       parameters:
@@ -1441,15 +1406,15 @@ paths:
           required: false
       responses:
         '200':
-          description: 'Ok. Show users management page'
+          description: 'Ok. Show customers management page'
 
-  #### View User Details ####
+  #### View Customer Details ####
 
-  /admin/users/{id}:
+  /admin/customers/{id}:
     get:
       operationId: R715
-      summary: 'R715: View User Details'
-      description: 'Show detailed user information including purchase history. Access: ADM'
+      summary: 'R715: View Customer Details'
+      description: 'Show detailed customer information including purchase history. Access: ADM'
       tags:
         - 'M07: Administration'
       parameters:
@@ -1463,41 +1428,41 @@ paths:
         '200':
           description: 'Ok. Show user details page for admin'
 
-  #### Block User Account ####
+  #### Block Customer Account ####
 
-  /admin/users/{id}/block:
-    post:
-      operationId: R716
-      summary: 'R716: Block User Account Action'
-      description: 'Block a user account. Access: ADM'
-      tags:
-        - 'M07: Administration'
-      parameters:
-        - in: path
-          name: id
-          schema:
-            type: integer
-          required: true
-          description: 'User ID'
-      responses:
-        '302':
-          description: 'Redirect after blocking user.'
-          headers:
-            Location:
-              schema:
-                type: string
-              examples:
-                302Success:
-                  description: 'User blocked successfully. Redirect to users list.'
-                  value: '/admin/users'
+/admin/customers/{id}/toggle-block:
+  post:
+    operationId: R716
+    summary: 'R716: Toggle Customer Block Status Action'
+    description: 'Block or unblock a customer account. Access: ADM'
+    tags:
+      - 'M07: Administration'
+    parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+        description: 'Customer ID'
+    responses:
+      '302':
+        description: 'Redirect after toggling customer block status.'
+        headers:
+          Location:
+            schema:
+              type: string
+            examples:
+              302Success:
+                description: 'Customer block status toggled successfully. Redirect to customers list.'
+                value: '/admin/customers'
 
-  #### Unblock User Account ####
+  #### Delete Customer Account ####
 
-  /admin/users/{id}/unblock:
+  /admin/customers/{id}/delete:
     post:
       operationId: R717
-      summary: 'R717: Unblock User Account Action'
-      description: 'Unblock a user account. Access: ADM'
+      summary: 'R717: Delete Customer Account Action'
+      description: 'Delete a customer account. Access: ADM'
       tags:
         - 'M07: Administration'
       parameters:
@@ -1506,53 +1471,25 @@ paths:
           schema:
             type: integer
           required: true
-          description: 'User ID'
+          description: 'Customer ID'
       responses:
         '302':
-          description: 'Redirect after unblocking user.'
+          description: 'Redirect after deleting customer.'
           headers:
             Location:
               schema:
                 type: string
               examples:
                 302Success:
-                  description: 'User unblocked successfully. Redirect to users list.'
-                  value: '/admin/users'
-
-  #### Delete User Account ####
-
-  /admin/users/{id}/delete:
-    post:
-      operationId: R718
-      summary: 'R718: Delete User Account Action'
-      description: 'Delete a user account. Access: ADM'
-      tags:
-        - 'M07: Administration'
-      parameters:
-        - in: path
-          name: id
-          schema:
-            type: integer
-          required: true
-          description: 'User ID'
-      responses:
-        '302':
-          description: 'Redirect after deleting user.'
-          headers:
-            Location:
-              schema:
-                type: string
-              examples:
-                302Success:
-                  description: 'User deleted successfully. Redirect to users list.'
-                  value: '/admin/users'
+                  description: 'Customer deleted successfully. Redirect to customers list.'
+                  value: '/admin/customers'
 
   #### Moderate Reviews ####
 
   /admin/reviews:
     get:
-      operationId: R719
-      summary: 'R719: Moderate Reviews'
+      operationId: R718
+      summary: 'R718: Moderate Reviews'
       description: 'Show list of reviews for moderation. Access: ADM'
       tags:
         - 'M07: Administration'
@@ -1571,8 +1508,8 @@ paths:
 
   /admin/reviews/{id}/delete:
     post:
-      operationId: R720
-      summary: 'R720: Delete Review Action'
+      operationId: R719
+      summary: 'R719: Delete Review Action'
       description: 'Delete a review as admin. Access: ADM'
       tags:
         - 'M07: Administration'

@@ -1,16 +1,13 @@
-// Get CSRF token from meta tag
+// Get CSRF token from meta tag for secure POST requests
 function getCsrfToken() {
   return document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 }
 
-/**
- * Shopping Cart Page Functionality
- */
 function initCartPage() {
   const csrf = getCsrfToken();
   const badge = document.getElementById('cart-count-badge');
 
-  // Waits "wait" ms after user stops typing before calling "fn"
+  // Wait "wait" ms after user stops typing before calling "fn"
   function debounce(fn, wait) {
     let t;
     return function(...args) { clearTimeout(t); t = setTimeout(() => fn.apply(this, args), wait); };
@@ -114,39 +111,86 @@ function showEmptyCart() {
   }
 }
 
-/**
- * Product Search Form Functionality
- */
+
 function initSearchForm() {
-  const searchForm = document.getElementById('searchForm');
-  if (!searchForm) return;
+  const searchInput = document.getElementById('headerSearchInput');
+  const productsContainer = document.getElementById('productsContainer');
+  const paginationContainer = document.getElementById('paginationContainer');
+  
+  if (!searchInput) return;
 
-  const searchMode = document.getElementById('searchMode');
-  if (!searchMode) return;
-
-  const keywordRoute = searchForm.dataset.keywordRoute;
-  const exactRoute = searchForm.dataset.exactRoute;
-  const fulltextRoute = searchForm.dataset.fulltextRoute;
-
-  function updateFormAction() {
-    const mode = searchMode.value;
+  async function performSearch() {
+    const query = searchInput.value.trim();
     
-    if (mode === 'keyword') {
-      searchForm.action = keywordRoute;
-    } else if (mode === 'exact') {
-      searchForm.action = exactRoute;
-    } else if (mode === 'fulltext') {
-      searchForm.action = fulltextRoute;
+    // If empty, reload page to show full products list
+    if (!query) {
+      window.location.href = '/products';
+      return;
+    }
+    
+    try {
+      const response = await fetch(`/products/api/search?q=${encodeURIComponent(query)}`, {
+        headers: { 'Accept': 'application/json' }
+      });
+
+      if (!response.ok) throw new Error('Search failed');
+
+      const data = await response.json();
+      
+      // Update products container
+      if (data.products.length === 0) {
+        productsContainer.innerHTML = `
+          <div class="col-12">
+            <div class="alert alert-info">
+              No products found for "<strong>${query}</strong>"
+            </div>
+          </div>
+        `;
+      } else {
+        const productsHtml = data.products.map(product => `
+          <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+            <div class="card h-100 d-flex flex-column">
+              ${product.image_url ? 
+                `<img src="${product.image_url}" class="card-img-top product-img" alt="${product.name}">` :
+                `<div class="product-img placeholder bg-light d-flex align-items-center justify-content-center">
+                  <span class="text-muted">No image</span>
+                </div>`
+              }
+              <div class="card-body d-flex flex-column">
+                <h5 class="card-title">${product.name}</h5>
+                ${product.category ? 
+                  `<p class="text-muted small mb-1 product-category">${product.category.name}</p>` : 
+                  ''
+                }
+                <p class="card-text text-truncate">${product.description}</p>
+                <div class="mt-auto d-flex justify-content-between align-items-center">
+                  <strong class="text-primary">€${Number(product.price).toFixed(2)}</strong>
+                  <a href="/products/${product.id}" class="btn btn-sm btn-outline-primary">View</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+        productsContainer.innerHTML = productsHtml;
+      }
+      
+      // Hide pagination when searching
+      paginationContainer.style.display = 'none';
+    } catch (error) {
+      console.error('Search error:', error);
+      productsContainer.innerHTML = '<div class="col-12"><div class="alert alert-danger">Error performing search</div></div>';
     }
   }
 
-  searchMode.addEventListener('change', updateFormAction);
-  updateFormAction(); // Set initial form action
+  // Search on Enter key only
+  searchInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      performSearch();
+    }
+  });
 }
 
-/**
- * Product Detail Page Functionality
- */
 function initProductDetailPage() {
   const form = document.getElementById('add-to-cart-form');
   if (!form) return; // Not on product detail page
@@ -195,14 +239,120 @@ function initProductDetailPage() {
   });
 }
 
-// Run setup when DOM is ready
+function initAdminSearch() {
+  const searchInput = document.getElementById('adminSearchInput');
+  const statusFilter = document.getElementById('statusFilter');
+  const csrf = getCsrfToken();
+
+  if (!searchInput || !statusFilter) return;
+
+  function performSearch() {
+    const query = searchInput.value.trim();
+    const status = statusFilter.value;
+
+    const params = new URLSearchParams();
+    if (query) params.append('search', query);
+    if (status) params.append('status', status);
+
+    fetch(`/admin/customers?${params.toString()}`, {
+      headers: { 'Accept': 'application/json' }
+    })
+    .then(r => r.json())
+    .then(data => {
+      const tableBody = document.getElementById('customersTableBody');
+      if (data.customers && data.customers.length > 0) {
+        tableBody.innerHTML = data.customers.map(customer => `
+          <tr>
+            <td class="text-center">#${customer.id}</td>
+            <td class="text-center">${customer.name}</td>
+            <td class="text-center">${customer.email}</td>
+            <td class="text-center">${new Date(customer.registration_date).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: '2-digit' })}</td>
+            <td class="text-center">
+              <span class="badge ${customer.is_blocked ? 'bg-danger' : 'bg-success'}">
+                ${customer.is_blocked ? 'Blocked' : 'Active'}
+              </span>
+            </td>
+            <td class="text-center">
+              <div class="action-buttons-group">
+                <a href="/admin/customers/${customer.id}" class="btn btn-sm btn-primary">View</a>
+                <a href="/admin/customers/${customer.id}/edit" class="btn btn-sm btn-primary">Edit</a>
+                
+                <form action="/admin/customers/${customer.id}/toggle-block" method="POST" class="inline-form toggle-block-form">
+                  <input type="hidden" name="_token" value="${csrf}">
+                  <button type="submit" class="btn btn-sm btn-outline-danger toggle-block-btn" data-customer-id="${customer.id}">
+                    ${customer.is_blocked ? 'Unblock' : 'Block'}
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+      } else {
+        tableBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted p-4">No customers found.</td></tr>';
+      }
+
+      attachToggleBlockListeners();
+    })
+    .catch(console.error);
+  }
+
+  function attachToggleBlockListeners() {
+    const toggleButtons = document.querySelectorAll('.toggle-block-btn');
+    toggleButtons.forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        const form = this.closest('.toggle-block-form');
+
+        fetch(form.action, {
+          method: 'POST',
+          headers: {
+            'X-CSRF-TOKEN': csrf,
+            'Accept': 'application/json'
+          }
+        })
+        .then(r => r.json())
+        .then(data => {
+          if (data.success) {
+            performSearch();
+          }
+        })
+        .catch(console.error);
+      });
+    });
+  }
+
+  searchInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      performSearch();
+    }
+  });
+
+  let searchTimeout;
+  searchInput.addEventListener('input', () => {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => {
+      performSearch();
+    }, 300);
+  });
+
+  statusFilter.addEventListener('change', () => {
+    performSearch();
+  });
+
+  attachToggleBlockListeners();
+}
+
+// Run setup when DOM is fully loaded
 document.addEventListener('DOMContentLoaded', () => {
   initSearchForm();
   initCartPage();
   initProductDetailPage();
+  initAdminSearch();
 });
 
 // Refresh cart badge on page show (handles browser back/forward cache)
+// Ensures badge always shows correct count even after browser back button
 window.addEventListener('pageshow', function (event) {
   fetch('/cart/summary', { headers: { 'Accept': 'application/json' } })
     .then(r => r.json())

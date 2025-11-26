@@ -3,81 +3,69 @@
 @section('title', 'My Profile')
 
 @section('content')
-<div class="container my-4">
-    <div class="row">
-        <div class="col-md-8">
-            <h4 class="fw-bold mb-4">My Profile</h4>
+<div class="container my-4 centered-container">
+    <h4 class="fw-bold mb-4 text-center">My Profile</h4>
 
-            @if(session('success'))
-                <div class="alert alert-success">{{ session('success') }}</div>
-            @endif
+    @if(session('success'))
+        <div class="alert alert-success">{{ session('success') }}</div>
+    @endif
 
-            <div class="card">
-                <div class="card-body">
-                    <div class="row mb-3">
-                        <div class="col-md-3">
-                            <strong>Name:</strong>
+    <div class="card mb-4 flex-card">
+        <div class="card-body d-flex flex-column flex-card-body">
+            <div class="row align-items-start flex-grow-1">
+                @if($customer->image_url)
+                    <div class="col-md-3 text-center">
+                        <img src="{{ $customer->image_url }}" alt="Profile" class="img-fluid rounded-circle profile-picture">
+                    </div>
+                    <div class="col-md-9">
+                        <div class="mb-3">
+                            <strong class="profile-name">{{ $customer->name }}</strong>
                         </div>
-                        <div class="col-md-9">
-                            {{ $customer->name }}
+                        <div class="mb-2">
+                            <strong>Email:</strong> {{ $customer->email }}
+                        </div>
+                        <div class="mb-2">
+                            <strong>Member Since:</strong> {{ $customer->registration_date->format('d M Y') }}
                         </div>
                     </div>
-
-                    <div class="row mb-3">
-                        <div class="col-md-3">
-                            <strong>Email:</strong>
+                @else
+                    <div class="col-12">
+                        <div class="mb-3">
+                            <strong>Name:</strong> {{ $customer->name }}
                         </div>
-                        <div class="col-md-9">
-                            {{ $customer->email }}
+                        <div class="mb-3">
+                            <strong>Email:</strong> {{ $customer->email }}
                         </div>
-                    </div>
-
-                    <div class="row mb-3">
-                        <div class="col-md-3">
-                            <strong>Member Since:</strong>
-                        </div>
-                        <div class="col-md-9">
-                            {{ $customer->registration_date->format('d M Y') }}
+                        <div class="mb-2">
+                            <strong>Member Since:</strong> {{ $customer->registration_date->format('d M Y') }}
                         </div>
                     </div>
-
-                    @if($customer->image_url)
-                        <div class="row mb-3">
-                            <div class="col-md-3">
-                                <strong>Profile Picture:</strong>
-                            </div>
-                            <div class="col-md-9">
-                                <img src="{{ $customer->image_url }}" alt="Profile" class="img-fluid rounded profile-picture">
-                            </div>
-                        </div>
-                    @endif
-
-                    <div class="row">
-                        <div class="col-md-3"></div>
-                        <div class="col-md-9">
-                            <a href="{{ route('profile.edit') }}" class="btn btn-primary">Edit Profile</a>
-                            <a href="{{ route('products.index') }}" class="btn btn-outline-secondary">Continue Shopping</a>
-                        </div>
-                    </div>
-                </div>
+                @endif
             </div>
-
-            <h5 class="fw-bold mt-5 mb-3">Account Actions</h5>
-            <div class="list-group">
-                <a href="{{ route('purchases.index') }}" class="list-group-item list-group-item-action">
-                    <div class="d-flex w-100 justify-content-between">
-                        <h6 class="mb-1">Purchase History</h6>
-                    </div>
-                    <p class="mb-1">View your orders and order status</p>
-                </a>
-                <a href="{{ route('logout') }}" class="list-group-item list-group-item-action">
-                    <div class="d-flex w-100 justify-content-between">
-                        <h6 class="mb-1">Logout</h6>
-                    </div>
-                    <p class="mb-1">Sign out from your account</p>
-                </a>
+            <div class="d-flex gap-2 justify-content-end mt-4 pt-3 border-top">
+                <a href="{{ route('customer.edit', $customer->id) }}" class="btn btn-primary btn-sm">Edit Profile</a>
             </div>
         </div>
+    </div>
+
+    <h5 class="fw-bold mb-3 text-center">Account Actions</h5>
+    <div class="list-group">
+        <a href="{{ route('orders.index') }}" class="list-group-item list-group-item-action">
+            <div class="d-flex w-100 justify-content-between align-items-center">
+                <div>
+                    <h6 class="mb-1">Purchase History</h6>
+                    <p class="mb-0 small text-muted">View your orders and order status</p>
+                </div>
+            </div>
+        </a>
+        <a href="{{ route('logout') }}" class="list-group-item list-group-item-action">
+            <div class="d-flex w-100 justify-content-between align-items-center">
+                <div>
+                    <h6 class="mb-1">Logout</h6>
+                    <p class="mb-0 small text-muted">Sign out from your account</p>
+                </div>
+            </div>
+        </a>
     </div>
 </div>
 @endsection

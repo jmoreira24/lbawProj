@@ -26,7 +26,7 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('profile.update') }}">
+            <form method="POST" action="{{ route('customer.update', $customer->id) }}">
                 @csrf
 
                 <div class="profile-edit-form-group">
@@ -48,7 +48,7 @@
 
                 <div class="d-flex gap-2">
                     <button type="submit" class="btn btn-primary">Save Changes</button>
-                    <a href="{{ route('profile.show') }}" class="btn btn-outline-secondary">Cancel</a>
+                    <a href="{{ route('customer.show', $customer->id) }}" class="btn btn-outline-secondary">Cancel</a>
                 </div>
             </form>
         </div>

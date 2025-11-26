@@ -9,41 +9,31 @@ use Illuminate\Notifications\Notifiable;
 class Administrator extends Authenticatable
 {
     use HasFactory, Notifiable;
-    // Specify the table name
+    
+    // Explicitly define table name
     protected $table = 'administrator';
 
-    // Disable default created_at and updated_at timestamps
+    // Disable default created_at and updated_at
     public $timestamps = false;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
+    // Attributes that are mass assignable.
     protected $fillable = [
         'name',
         'email',
         'password',
     ];
-    /**
-     * The attributes that should be hidden when serializing.
-     *
-     * @var list<string>
-     */
+    
+    // Attributes that should be hidden
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * The attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    // Attributes that should be cast
     protected function casts(): array
     {
         return [
-            'password' => 'hashed',
+            'password' => 'hashed',  // password must be hashed on set
         ];
     }
 }

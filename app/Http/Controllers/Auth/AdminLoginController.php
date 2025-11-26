@@ -12,11 +12,9 @@ use Illuminate\Support\Facades\Hash;
 
 class AdminLoginController extends Controller
 {
-    /**
-     * Show the admin login form.
-     */
     public function showLoginForm()
     {
+        // Check if user is already authenticated as admin using the 'admin' guard
         if (Auth::guard('admin')->check()) {
             return redirect()->route('admin.customers.index');
         }
@@ -24,23 +22,24 @@ class AdminLoginController extends Controller
         return view('auth.admin-login');
     }
 
-    /**
-     * Process an admin authentication attempt.
-     */
     public function authenticate(Request $request): RedirectResponse
     {
+        // Validate request data
         $credentials = $request->validate([
-            'email' => ['required', 'email'],
+            'email' => ['required'],
             'password' => ['required'],
         ]);
  
+        // Authenticate using the 'admin' guard
         if (Auth::guard('admin')->attempt($credentials, $request->filled('remember'))) {
+            // Regenerate session ID to prevent session fixation attacks
             $request->session()->regenerate();
             return redirect()->intended(route('admin.customers.index'));
         }
  
+        // Redirect back to login on error
         return back()->withErrors([
-            'email' => 'The provided credentials do not match our records.',
+            'email' => 'Invalid credentials',
         ])->onlyInput('email');
     }
 }
