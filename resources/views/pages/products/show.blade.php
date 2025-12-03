@@ -28,6 +28,26 @@
                         <h3 class="text-primary">€{{ number_format($product->price, 2) }}</h3>
                         <p>{{ $product->description }}</p>
 
+                        <div class="mb -3">
+                            <button
+                                class="btn btn-link p-0 small"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                databs-target="#productHelp"
+                                aria-expanded="false"
+                                aria-controls="productHelp"
+                            >
+                                Need help with this product?
+                            </button>
+                            <div class="collapse show small text-muted mt-1" id="productHelp">
+                                <ul class="mb-0">
+                                    <li>Use the <strong>Quantity</strong> field to specify how many units you want to add to your cart.</li>
+                                    <li>you can only add up to <strong>{{ $product->stock }}</strong> units of this product to your cart, according to the current stock.</li>
+                                    <li> If you enter an invalid quantity, an error message will be displayed.</li>
+                                </ul>
+                            </div>
+                        </div>
+
                         <div class="mt-4">
                             <form id="add-to-cart-form" method="post" action="{{ route('cart.add') }}">
                                 @csrf
