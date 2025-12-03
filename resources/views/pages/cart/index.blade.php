@@ -46,7 +46,17 @@
                             <td class="text-center">€{{ number_format($item['product']->price,2) }}</td>
                             <td class="text-center">
                                 <div>
-                                    <input type="number" name="quantity" value="{{ $item['quantity'] }}" min="1" max="{{ $item['product']->stock }}" class="form-control d-inline-block cart-qty-input" data-product-id="{{ $item['product']->id }}" data-current-qty="{{ $item['quantity'] }}">
+                                    <input 
+                                        type="number"
+                                        name="quantity"
+                                        value="{{ $item['quantity'] }}"
+                                        min="1"
+                                        max="{{ $item['product']->stock }}"
+                                        class="form-control d-inline-block cart-qty-input"
+                                        data-product-id="{{ $item['product']->id }}"
+                                        data-current-qty="{{ $item['quantity'] }}"
+                                        placeholder="Please update the quantity"
+                                    >
                                 </div>
                             </td>
                             <td class="text-center line-total">€{{ number_format($item['line_total'],2) }}</td>

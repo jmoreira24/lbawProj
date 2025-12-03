@@ -7,6 +7,8 @@ use Illuminate\View\View;
 use App\Models\Product;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+
 
 class CartController extends Controller
 {
@@ -96,19 +98,37 @@ class CartController extends Controller
 
     public function addItem(Request $request)
     {
-        // Validation rules
-        $data = $request->validate([
+        // Validation with contextual massage rules
+       $validator = Validator::make($request->all(), [
             'product_id' => 'required|integer|exists:product,id',
-            'quantity' => 'nullable|integer|min:1'
+            'quantity' => 'required|integer|min:1'
+        ], [
+            'quantity.required' => 'Please choose a quantity before adding this product to your cart.',
+            'quantity.integer' => 'Quantity must be a whole number.',
+            'quantity.min' => 'Quantity must be at least 1.',
+            'product_id.exists' => 'The selected product is no longer availabre.',
         ]);
 
-        // Default to 1 if not provided
-        $quantity = $data['quantity'] ?? 1;
+        if($validator->fails()){
+            return response()->json(['success' => false, 'message' => $validator->errors()->first('quantity')
+            ?? $validator->errors()->first('product_id')
+            ?? 'There was an error adding the product to your cart.',
+            ], 422);
+        }
+        $data = $validator->validated();
+        $quantity = $data['quantity'];
 
         // Check stock availability
         $product = Product::find($data['product_id']);
-        if (!$product || $product->stock < $quantity) {
-            return response()->json(['success' => false, 'message' => 'Insufficient stock available.'], 400);
+
+        if(!$product){
+            return response()->json(['success' => false, 'message' => 'The selected product is no longer available.'], 404);
+        }
+        if ($product->stock <=0) {
+            return response()->json(['success' => false, 'message' => 'This product is out of stock.'], 400);
+        }
+        if($quantity > $product->stock){
+            return response()->json(['success' => false, 'message' => 'Only '.$product->stock.' units are available in stock.'], 400);
         }
 
         // Customer
