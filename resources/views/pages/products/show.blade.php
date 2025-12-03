@@ -33,7 +33,17 @@
                                 @csrf
                                 <div class="mb-3">
                                     <label for="quantity" class="form-label">Quantity</label>
-                                    <input id="quantity" name="quantity" type="number" value="1" min="1" max="{{ $product->stock }}" class="form-control quantity-input">
+                                    <input 
+                                        id="quantity" 
+                                        name="quantity" 
+                                        type="number" 
+                                        value="1" 
+                                        min="1" 
+                                        max="{{ $product->stock }}" 
+                                        class="form-control quantity-input"
+                                        placeholder="Enter the quantity you would like to add"
+                                    >
+
                                     @if($product->stock == 0)
                                         <small class="text-danger">Out of stock</small>
                                     @else
