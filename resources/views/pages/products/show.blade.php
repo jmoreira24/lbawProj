@@ -28,23 +28,29 @@
                         <h3 class="text-primary">€{{ number_format($product->price, 2) }}</h3>
                         <p>{{ $product->description }}</p>
 
-                        <div class="mt-4">
-                            <form id="add-to-cart-form" method="post" action="{{ route('cart.add') }}">
+                        <div class="mt-4 d-flex gap-2 align-items-start flex-wrap">
+
+                            {{-- Add to cart --}}
+                            <form id="add-to-cart-form" method="post" action="{{ route('cart.add') }}" class="d-flex gap-2 align-items-center flex-wrap">
                                 @csrf
-                                <div class="mb-3">
-                                    <label for="quantity" class="form-label">Quantity</label>
-                                    <input id="quantity" name="quantity" type="number" value="1" min="1" max="{{ $product->stock }}" class="form-control quantity-input">
-                                    @if($product->stock == 0)
-                                        <small class="text-danger">Out of stock</small>
-                                    @else
-                                        <small class="text-muted">{{ $product->stock }} in stock</small>
-                                    @endif
-                                </div>
+                                <input type="number" name="quantity" value="1" min="1" max="{{ $product->stock }}" class="form-control quantity-input" style="width: 80px;">
                                 <input type="hidden" name="product_id" value="{{ $product->id }}">
                                 <button id="add-to-cart-btn" class="btn btn-primary" @if($product->stock == 0) disabled @endif>Add to cart</button>
-                                <a href="{{ route('products.index') }}" class="btn btn-link">Back to products</a>
                             </form>
+
+                            {{-- Add / Remove from Wishlist --}}
+                            <button class="btn {{ \App\Http\Controllers\WishlistController::isInWishlist($product->id) ? 'btn-danger' : 'btn-outline-primary' }} wishlist-btn"
+                                    data-product-id="{{ $product->id }}"
+                                    data-in-wishlist="{{ \App\Http\Controllers\WishlistController::isInWishlist($product->id) ? 1 : 0 }}">
+                                {{ \App\Http\Controllers\WishlistController::isInWishlist($product->id) ? 'Remove from Wishlist' : 'Add to Wishlist' }}
+                            </button>
+
+
+                            {{-- Back to products --}}
+                            <a href="{{ route('products.index') }}" class="btn btn-link">Back to products</a>
+
                         </div>
+
                     </div>
                 </div>
             </div>
@@ -54,6 +60,3 @@
 
 @endsection
 
-@push('scripts')
-    <script src="{{ asset('js/product-detail.js') }}" defer></script>
-@endpush

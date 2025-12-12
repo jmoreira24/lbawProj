@@ -211,3 +211,59 @@ window.addEventListener('pageshow', function (event) {
       if (badge && typeof data.cart_count !== 'undefined') badge.textContent = data.cart_count;
     }).catch(() => {});
 });
+
+// wishlist toggle ajax
+document.querySelectorAll('.wishlist-btn').forEach(btn => {
+    /*
+    const initial = btn.dataset.inWishlist == 1;
+
+    if (initial) {
+        btn.classList.remove('btn-outline-primary');
+        btn.classList.add('btn-danger');
+        btn.textContent = 'Remove from Wishlist';
+    } else {
+        btn.classList.remove('btn-danger');
+        btn.classList.add('btn-outline-primary');
+        btn.
+        textContent = 'Add to Wishlist';
+    }
+    */
+
+    btn.addEventListener('click', function(e){
+        e.preventDefault();
+
+        const pid = this.dataset.productId;
+        const csrf = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+        fetch('/wishlist/toggle', {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': csrf,
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ product_id: pid })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                if (data.status === 'added') {
+                    btn.classList.remove('btn-outline-primary');
+                    btn.classList.add('btn-danger');
+                    btn.textContent = 'Remove from Wishlist';
+                    btn.dataset.inWishlist = 1;
+                } else {
+                    btn.classList.remove('btn-danger');
+                    btn.classList.add('btn-outline-primary');
+                    btn.textContent = 'Add to Wishlist';
+                    btn.dataset.inWishlist = 0;
+                }
+            } else {
+                alert(data.message || 'Something went wrong.');
+            }
+        })
+        .catch(err => { console.error(err); alert('Something went wrong.'); });
+    });
+});
+
+
