@@ -51,22 +51,23 @@ class CartController extends Controller
                 }
             }
         } 
-        // visitor
+
+        // Visitor
         else {
-            // retrieve shopping cart from session
+            // Get shopping cart from session
             $cart = $request->session()->get('cart', []);
 
-            // extract ids (keys are product IDs)
+            // Get IDs
             $productIds = array_keys($cart);
             
-            // fetch product details for items in cart
+            // Get details and index by ID
             $products = Product::whereIn('id', $productIds)->get()->keyBy('id');
 
             $items = [];
             $total = 0.0;
             
             foreach ($cart as $pid => $qty) {
-                // skip if product doesn't exist in database
+                // Skip if product doesn't exist
                 if (!isset($products[$pid])) continue;
                 
                 $p = $products[$pid];
@@ -82,69 +83,59 @@ class CartController extends Controller
             }
         }
 
-        // render cart view
-        return view('pages.cart.index', [
-            'items' => $items,
-            'total' => $total
-        ]);
+        return view('pages.cart.index', ['items' => $items, 'total' => $total]);
     }
 
 
-
-    // get cart summary as JSON
-    public function summary(Request $request)
+    public function cartSummary(Request $request)
     {
         $summary = $this->getCartSummary($request);
         return response()->json($summary);
     }    
 
 
-
-    // add a product to the cart/increment its quantity.
-    public function add(Request $request)
+    public function addItem(Request $request)
     {
-        // validate request data
+        // Validation rules
         $data = $request->validate([
             'product_id' => 'required|integer|exists:product,id',
             'quantity' => 'nullable|integer|min:1'
         ]);
 
-        // default to 1 if not provided
+        // Default to 1 if not provided
         $quantity = $data['quantity'] ?? 1;
 
-        // check stock availability
+        // Check stock availability
         $product = Product::find($data['product_id']);
         if (!$product || $product->stock < $quantity) {
             return response()->json(['success' => false, 'message' => 'Insufficient stock available.'], 400);
         }
 
-        // customer
+        // Customer
         if (Auth::check()) {
             $customerId = Auth::id();
             $cart = DB::table('shopping_cart')->where('customer_id', $customerId)->first();
             
-            // create cart if none exists
-            if (!$cartRow) {
+            // If no cart exists, create one
+            if (!$cart) {
                 $cartId = DB::table('shopping_cart')->insertGetId(['customer_id' => $customerId]);
             } else {
                 $cartId = $cart->id;
             }
 
-            // if product is already in cart
+            // Check if product is already in the cart
             $existing = DB::table('shopping_cart_item')
                 ->where('shopping_cart_id', $cartId)
                 ->where('product_id', $data['product_id'])
                 ->first();
 
-            // calculate total quantity after addition
             $totalQty = ($existing ? $existing->quantity : 0) + $quantity;
 
-            // check if total quantity would exceed stock
             if ($totalQty > $product->stock) {
                 return response()->json(['success' => false, 'message' => 'Cannot add more than available stock.'], 400);
             }
 
-            // if already in cart - increment its quantity / else insert into cart
+            // If already in cart increment its quantity else insert into cart
             if ($existing) {
                 DB::table('shopping_cart_item')
                     ->where('shopping_cart_id', $cartId)
@@ -158,83 +149,70 @@ class CartController extends Controller
                 ]);
             }
         } 
-        // visitor
+
+        // Visitor
         else {
             $cart = $request->session()->get('cart', []);
 
-            // calculate total quantity after addition
             $totalQty = (isset($cart[$data['product_id']]) ? $cart[$data['product_id']] : 0) + $quantity;
 
-            // check if total quantity exceeds stock
             if ($totalQty > $product->stock) {
                 return response()->json(['success' => false, 'message' => 'Cannot add more than available stock.'], 400);
             }
 
-            // if already in cart - increment its quantity / else insert into cart
             if (isset($cart[$data['product_id']])) {
                 $cart[$data['product_id']] += $quantity;
             } else {
                 $cart[$data['product_id']] = $quantity;
             }
 
-            // save updated cart back to session
             $request->session()->put('cart', $cart);
         }
 
-        // return response based on request type
-        if ($request->wantsJson() || $request->ajax()) {
-            $summary = $this->computeCartSummary($request);
-            return response()->json(array_merge(['success' => true, 'message' => 'Product added to cart.'], $summary));
-        }
-
-        // redirect back with success message
-        return redirect()->back()->with('success', 'Product added to cart.');
+        $summary = $this->getCartSummary($request);
+        return response()->json(array_merge(['success' => true, 'message' => 'Product added to cart.'], $summary));
     }
 
-
-
-    // update the quantity of an item in the cart
-    public function update(Request $request)
+    public function updateQuantity(Request $request)
     {
-        // validate the incoming request data
         $data = $request->validate([
             'product_id' => 'required|integer|exists:product,id',
             'quantity' => 'required|integer|min:1'
         ]);
 
-        // check stock availability
+        // Check stock availability
         $product = Product::find($data['product_id']);
         if (!$product || $product->stock < $data['quantity']) {
             return response()->json(['success' => false, 'message' => 'Insufficient stock available.'], 400);
         }
 
-        // customer
+        // Customer
         if (Auth::check()) {
             $customerId = Auth::id();
             
-            // get shopping cart
-            $cartRow = DB::table('shopping_cart')->where('customer_id', $customerId)->first();
+            $cart = DB::table('shopping_cart')->where('customer_id', $customerId)->first();
             
-            // if cart exists - update the quantity for product
-            if ($cartRow) {
+            // If cart exists, update the quantity for product
+            if ($cart) {
                 DB::table('shopping_cart_item')
                     ->where('shopping_cart_id', $cart->id)
                     ->where('product_id', $data['product_id'])
                     ->update(['quantity' => $data['quantity']]);
             }
         } 
-        // visitor
+
+        // Visitor
         else {
             $cart = $request->session()->get('cart', []);
             
-            // check if product exists in session cart
+            // Check if product exists in session cart
             if (isset($cart[$data['product_id']])) {
                 $cart[$data['product_id']] = $data['quantity'];
                 $request->session()->put('cart', $cart);
             }
         }
 
-        // return JSON with updated cart summary
+        // Return JSON with updated cart summary
         if ($request->wantsJson() || $request->ajax()) {
             $summary = $this->getCartSummary($request);
             
@@ -243,70 +221,60 @@ class CartController extends Controller
             return response()->json(array_merge(['success' => true, 'message' => 'Cart updated.', 'line_total' => $lineTotal], $summary));
         }
 
-        // redirect to cart with success message
+        // Redirect to cart with success message
         return redirect()->route('cart.index')->with('success', 'Cart updated.');
     }
 
-
-
-    // remove an item from the cart
-    public function remove(Request $request)
+    public function removeItem(Request $request)
     {
-        // validate request data
+        // Validate request data
         $data = $request->validate([
             'product_id' => 'required|integer|exists:product,id'
         ]);
 
-        // customer
+        // Customer
         if (Auth::check()) {
             $customerId = Auth::id();
             $cart = DB::table('shopping_cart')->where('customer_id', $customerId)->first();
             
-            // if cart exists - delete product
-            if ($cartRow) {
+            // If cart exists delete product
+            if ($cart) {
                 DB::table('shopping_cart_item')
                     ->where('shopping_cart_id', $cart->id)
                     ->where('product_id', $data['product_id'])
                     ->delete();
             }
         } 
-        // visitor
+
+        // Visitor
         else {
             $cart = $request->session()->get('cart', []);
             
-            // if product exists in cart
+            // If product exists in cart
             if (isset($cart[$data['product_id']])) {
                 unset($cart[$data['product_id']]);
                 $request->session()->put('cart', $cart);
             }
         }
 
-        // return JSON with updated cart summary
-        if ($request->wantsJson() || $request->ajax()) {
-            $summary = $this->computeCartSummary($request);
-            return response()->json(array_merge(['success' => true, 'message' => 'Item removed.'], $summary));
-        }
-
-        // redirect to cart with success message
-        return redirect()->route('cart.index')->with('success', 'Item removed.');
+        $summary = $this->getCartSummary($request);
+        return response()->json(array_merge(['success' => true, 'message' => 'Item removed.'], $summary));
     }
 
 
-    // calculate cart summary
-    private function computeCartSummary(Request $request): array
+    private function getCartSummary(Request $request): array
     {
         $count = 0;
         $total = 0.0;
 
-        // customer
+        // Customer
         if (Auth::check()) {
             $customerId = Auth::id();
             $cart = DB::table('shopping_cart')->where('customer_id', $customerId)->first();
             
-            // if cart exists, sum up all items
-            if ($cartRow) {
-                // get items from cart
-                $rows = DB::table('shopping_cart_item')->where('shopping_cart_id', $cartRow->id)->get();
+            // If cart exists, sum all items
+            if ($cart) {
+                $items = DB::table('shopping_cart_item')->where('shopping_cart_id', $cart->id)->get();
                 
                 // Extract IDs
                 $productIds = $items->pluck('product_id')->all();
@@ -358,8 +326,7 @@ class CartController extends Controller
             
             $cart = DB::table('shopping_cart')->where('customer_id', $customerId)->first();
             
-            // If cart exists - delete items
-            if ($cartRow) {
+            if ($cart) {
                 DB::table('shopping_cart_item')
                     ->where('shopping_cart_id', $cart->id)
                     ->delete();
