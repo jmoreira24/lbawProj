@@ -57,6 +57,10 @@
                         </div>
 
                         <button type="submit" class="btn btn-primary w-100 mb-3">Login</button>
+
+                        <div class="text-center">
+                            <a href="{{ route('password.request') }}" class="text-decoration-none">Forgot your password?</a>
+                        </div>
                     </form>
 
                     <hr class="my-4">
