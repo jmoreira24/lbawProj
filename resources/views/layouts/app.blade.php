@@ -46,6 +46,7 @@
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end">
                                 <li><a class="dropdown-item" href="{{ route('customer.show', Auth::user()->id) }}">My Profile</a></li>
+                                <li><a class="dropdown-item" href="{{ route('wishlist.index') }}">Wishlist</a></li>
                                 <li><a class="dropdown-item" href="{{ route('orders.index') }}">Purchase History</a></li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li><a class="dropdown-item" href="{{ route('logout') }}">Logout</a></li>
