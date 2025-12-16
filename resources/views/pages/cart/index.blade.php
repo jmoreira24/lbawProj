@@ -42,6 +42,12 @@
                             <td>
                                 <strong>{{ $item['product']->name }}</strong>
                                 <div class="text-muted small">{{ $item['product']->category?->name }}</div>
+                                @if(isset($item['price_changed']) && $item['price_changed'])
+                                    <div class="alert alert-warning py-1 px-2 mt-1 mb-0 small">
+                                        <i class="bi bi-exclamation-triangle-fill"></i> 
+                                        Price changed from <del>€{{ number_format($item['old_price'], 2) }}</del> to €{{ number_format($item['product']->price, 2) }}
+                                    </div>
+                                @endif
                             </td>
                             <td class="text-center">€{{ number_format($item['product']->price,2) }}</td>
                             <td class="text-center">

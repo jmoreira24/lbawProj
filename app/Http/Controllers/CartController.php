@@ -40,10 +40,16 @@ class CartController extends Controller
                     
                     $product = $products[$item->product_id];
                     
+                    // Check if price has changed
+                    $priceChanged = isset($item->price_when_added) && 
+                                    $item->price_when_added != $product->price;
+                    
                     $line = [
                         'product' => $product,
                         'quantity' => $item->quantity,
-                        'line_total' => $product->price * $item->quantity
+                        'line_total' => $product->price * $item->quantity,
+                        'price_changed' => $priceChanged,
+                        'old_price' => $priceChanged ? $item->price_when_added : null
                     ];
                     
                     $total += $line['line_total'];                    
@@ -145,7 +151,8 @@ class CartController extends Controller
                 DB::table('shopping_cart_item')->insert([
                     'shopping_cart_id' => $cartId,
                     'product_id' => $data['product_id'],
-                    'quantity' => $quantity
+                    'quantity' => $quantity,
+                    'price_when_added' => $product->price
                 ]);
             }
         } 

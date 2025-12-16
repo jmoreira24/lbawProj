@@ -9,6 +9,7 @@
 
         <!-- Styles: Bootstrap + app CSS -->
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
         <link rel="stylesheet" href="{{ asset('css/app.css') }}">
         <link rel="stylesheet" href="{{ asset('css/header.css') }}">
         <link rel="stylesheet" href="{{ asset('css/inline-styles.css') }}">
@@ -40,6 +41,21 @@
 
                 <div class="d-flex align-items-center header-actions">
                     @auth
+                        <!-- Notifications Link -->
+                        @php
+                            $unreadCount = \App\Models\Notification::where('customer_id', Auth::id())
+                                ->where('is_read', false)
+                                ->count();
+                        @endphp
+                        <a class="btn btn-outline-light btn-sm position-relative me-2" href="{{ route('notifications.index') }}">
+                            <i class="bi bi-bell"></i> Notifications
+                            @if($unreadCount > 0)
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                    {{ $unreadCount }}
+                                </span>
+                            @endif
+                        </a>
+
                         <div class="dropdown">
                             <button class="btn btn-sm btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
                                 {{ Auth::user()->name }}

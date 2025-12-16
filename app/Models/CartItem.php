@@ -9,13 +9,17 @@ class CartItem extends Model
 {
     public $timestamps = false;
 
-    protected $table = 'cart_items';
+    protected $table = 'shopping_cart_item';
 
     protected $fillable = [
-        'user_id',
+        'shopping_cart_id',
         'product_id',
         'quantity',
-        'price'
+        'price_when_added'
+    ];
+
+    protected $casts = [
+        'price_when_added' => 'decimal:2',
     ];
 
     public function product(): BelongsTo
@@ -23,8 +27,8 @@ class CartItem extends Model
         return $this->belongsTo(Product::class);
     }
 
-    public function user(): BelongsTo
+    public function shoppingCart(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(ShoppingCart::class, 'shopping_cart_id');
     }
 }

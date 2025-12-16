@@ -132,6 +132,7 @@ CREATE TABLE shopping_cart_item (
     shopping_cart_id INTEGER REFERENCES shopping_cart(id) ON DELETE CASCADE,
     product_id INTEGER REFERENCES product(id) ON DELETE CASCADE,
     quantity INTEGER NOT NULL CHECK (quantity > 0),
+    price_when_added NUMERIC(10,2) NOT NULL CHECK (price_when_added > 0),
     PRIMARY KEY (shopping_cart_id, product_id)
 );
 
@@ -322,6 +323,70 @@ CREATE TRIGGER check_duplicate_wishlist_item
     BEFORE INSERT ON wishlist_item
     FOR EACH ROW
     EXECUTE PROCEDURE prevent_duplicate_wishlist_items();
+
+CREATE FUNCTION notify_price_change() RETURNS TRIGGER AS $$
+DECLARE
+    current_price NUMERIC(10,2);
+    notification_id INTEGER;
+    cart_customer_id INTEGER;
+BEGIN
+    -- Get the current price from the product table
+    SELECT price INTO current_price
+    FROM product
+    WHERE id = NEW.product_id;
+    
+    -- Check if price has changed
+    IF OLD.price_when_added != current_price THEN
+        -- Get customer_id from shopping_cart
+        SELECT customer_id INTO cart_customer_id
+        FROM shopping_cart
+        WHERE id = NEW.shopping_cart_id;
+        
+        -- Create notification
+        INSERT INTO notification (description, customer_id)
+        VALUES (
+            'The price of a product in your cart has changed from €' || 
+            OLD.price_when_added || ' to €' || current_price,
+            cart_customer_id
+        )
+        RETURNING id INTO notification_id;
+        
+        -- Link to customer_notification table
+        INSERT INTO customer_notification (id, type)
+        VALUES (notification_id, 'product_on_cart_price_change');
+        
+        -- Update the price_when_added to current price
+        NEW.price_when_added := current_price;
+    END IF;
+    
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER check_price_change_on_cart
+    BEFORE UPDATE ON shopping_cart_item
+    FOR EACH ROW
+    EXECUTE PROCEDURE notify_price_change();
+
+CREATE FUNCTION check_product_price_change() RETURNS TRIGGER AS $$
+BEGIN
+    -- If product price changed, update all cart items with this product
+    IF OLD.price != NEW.price THEN
+        UPDATE shopping_cart_item
+        SET price_when_added = price_when_added -- Trigger the notify_price_change function
+        WHERE product_id = NEW.id
+        AND price_when_added != NEW.price;
+    END IF;
+    
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER product_price_update
+    AFTER UPDATE ON product
+    FOR EACH ROW
+    WHEN (OLD.price IS DISTINCT FROM NEW.price)
+    EXECUTE PROCEDURE check_product_price_change();
 
 CREATE FUNCTION create_order_notification() RETURNS TRIGGER AS $$
 DECLARE
