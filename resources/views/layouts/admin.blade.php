@@ -25,6 +25,17 @@
             <header class="d-flex align-items-center justify-content-between p-3 border-bottom">
                 <h1><a href="{{ route('admin.customers.index') }}">TechFlow</a></h1>
 
+                <nav class="d-flex align-items-center gap-3">
+                    <a href="{{ route('admin.customers.index') }}" 
+                       class="btn btn-sm {{ request()->routeIs('admin.customers.*') ? 'btn-primary' : 'btn-outline-light' }}">
+                        Customers
+                    </a>
+                    <a href="{{ route('admin.products.index') }}" 
+                       class="btn btn-sm {{ request()->routeIs('admin.products.*') ? 'btn-primary' : 'btn-outline-light' }}">
+                        Products
+                    </a>
+                </nav>
+
                 <div class="d-flex align-items-center header-actions">
                     @auth('admin')
                         <span class="text-white" style="padding: 0.375rem 0.75rem; font-size: 0.875rem;">
