@@ -26,12 +26,16 @@
                 <h1><a href="{{ route('admin.customers.index') }}">TechFlow</a></h1>
 
                 <nav class="d-flex align-items-center gap-3">
+                    @php
+                        $isCustomersPage = request()->routeIs('admin.customers.*') || str_contains(request()->path(), 'admin/customers');
+                        $isProductsPage = request()->routeIs('admin.products.*') || str_contains(request()->path(), 'admin/products');
+                    @endphp
                     <a href="{{ route('admin.customers.index') }}" 
-                       class="btn btn-sm {{ request()->routeIs('admin.customers.*') ? 'btn-primary' : 'btn-outline-light' }}">
+                       class="btn btn-sm {{ $isCustomersPage ? 'btn-outline-light' : 'btn-link text-white text-decoration-none' }}">
                         Customers
                     </a>
                     <a href="{{ route('admin.products.index') }}" 
-                       class="btn btn-sm {{ request()->routeIs('admin.products.*') ? 'btn-primary' : 'btn-outline-light' }}">
+                       class="btn btn-sm {{ $isProductsPage ? 'btn-outline-light' : 'btn-link text-white text-decoration-none' }}">
                         Products
                     </a>
                 </nav>
