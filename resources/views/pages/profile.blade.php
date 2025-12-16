@@ -66,6 +66,25 @@
                 </div>
             </div>
         </a>
+        <form method="POST"
+            action="{{ route('customer.delete') }}"
+            onsubmit="return confirm('Are you sure you want to permanently delete your account?');"
+            class="list-group-item p-0 border-0">
+            @csrf
+            @method('DELETE')
+
+            <button type="submit"
+                    class="list-group-item list-group-item-action text-danger">
+                <div class="d-flex w-100 justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-1">Delete Account</h6>
+                        <p class="mb-0 small text-muted">
+                            Permanently delete your account
+                        </p>
+                    </div>
+                </div>
+            </button>
+        </form>
     </div>
 </div>
 @endsection

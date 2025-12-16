@@ -42,14 +42,16 @@ class CustomerController extends Controller
         return redirect()->route('customer.show', $customer->id)->with('success', 'Profile updated successfully.');
     }
 
-    public function deleteAccount(Request $request, $id)
+    public function deleteAccount(Request $request)
     {
-        $customer = Customer::findOrFail($id);
+        $customer = Auth::user();
+
         $this->authorize('edit', $customer);
 
-        $customer->delete();
         Auth::logout();
+        $customer->delete();
 
         return redirect('/')->with('success', 'Account deleted successfully.');
     }
+
 }
