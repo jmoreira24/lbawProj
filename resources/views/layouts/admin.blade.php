@@ -7,50 +7,28 @@
 
         <title>@yield('title', 'Admin - ' . config('app.name', 'Laravel'))</title>
 
-        <!-- Styles: Bootstrap + app CSS -->
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
         <link rel="stylesheet" href="{{ asset('css/app.css') }}">
         <link rel="stylesheet" href="{{ asset('css/header.css') }}">
         <link rel="stylesheet" href="{{ asset('css/inline-styles.css') }}">
         @stack('styles')
 
-        <!-- Scripts -->
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" defer></script>
         <script src="{{ asset('js/app.js') }}" defer></script>
         @stack('scripts')
     </head>
     <body>
         <main>
-            <!-- Same Header as Main App -->
-            <header class="d-flex align-items-center justify-content-between p-3 border-bottom">
-                <h1><a href="{{ route('admin.customers.index') }}">TechFlow</a></h1>
-
-                <div class="d-flex align-items-center header-actions">
-                    @auth('admin')
-                        <span class="text-white" style="padding: 0.375rem 0.75rem; font-size: 0.875rem;">
-                            {{ Auth::guard('admin')->user()->name }}
-                        </span>
-                        <a href="{{ route('logout') }}" class="btn btn-sm btn-outline-light">Logout</a>
-                    @endauth
+            <header class="d-flex justify-content-between p-3">
+                <h1><a class="text-white text-decoration-none" href="{{ route('admin.customers.index') }}">TechFlow</a></h1>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="text-white">
+                        {{ Auth::guard('admin')->user()->name }}
+                    </span>
+                    <a class="btn btn-outline-light" href="{{ route('logout') }}">Logout</a>
                 </div>
             </header>
-
-            <!-- Alerts and Content -->
-            <section id="content" class="container-fluid py-4">
-                @if(session('success'))
-                    <div class="alert alert-success alert-dismissible fade show" role="alert">
-                        {{ session('success') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                @endif
-
-                @if(session('error'))
-                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                        {{ session('error') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                @endif
-
+            <section id="content" class="container py-4">
                 @yield('content')
             </section>
         </main>

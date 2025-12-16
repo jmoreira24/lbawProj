@@ -54,24 +54,29 @@ class CheckoutController extends Controller
             }
         }
 
-        DB::transaction(function () use ($user, $cartItems) {
+        DB::transaction(function () use ($customer, $cartItems) {
             $order = Order::create([
-                'user_id' => $user->id,
-                'total' => $cartItems->sum(fn($item) => $item->quantity * $item->price),
-                'status' => 'Pending',
+                'customer_id' => $customer->id,
+                'total_price' => $cartItems->sum(fn($item) => $item->quantity * $item->price),
+                'status' => 'processing',
             ]);
 
             foreach ($cartItems as $item) {
-                OrderItem::create([
+                DB::table('order_item')->insert([
                     'order_id' => $order->id,
                     'product_id' => $item->product_id,
                     'quantity' => $item->quantity,
-                    'price' => $item->price,
+                    'unit_price' => $item->price,
                 ]);
             }
 
             // Clear cart
-            CartItem::where('user_id', $user->id)->delete();
+            $cart = DB::table('shopping_cart')->where('customer_id', $customer->id)->first();
+            if ($cart) {
+                DB::table('shopping_cart_item')->where('shopping_cart_id', $cart->id)->delete();
+            }
         });
+
+        return redirect()->route('orders.index')->with('success', 'Order placed successfully!');
     }
 }

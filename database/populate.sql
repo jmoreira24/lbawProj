@@ -28,7 +28,7 @@ INSERT INTO customer (email, name, password, image_url, registration_date, is_bl
 ('user3@email.com', 'Carol Williams', '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W', 'https://i.pravatar.cc/150?img=3', '2024-02-10', FALSE),
 ('user4@email.com', 'Daniel Lee', '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W', 'https://i.pravatar.cc/150?img=4', '2024-02-15', FALSE),
 ('user5@email.com', 'Emma Rodriguez', '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W', 'https://i.pravatar.cc/150?img=5', '2024-03-01', FALSE),
-('user6@email.com', 'Frank Anderso  n', '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W', 'https://i.pravatar.cc/150?img=6', '2024-03-05', FALSE),
+('user6@email.com', 'Frank Anderson', '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W', 'https://i.pravatar.cc/150?img=6', '2024-03-05', FALSE),
 ('user7@email.com', 'Grace Thompson', '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W', 'https://i.pravatar.cc/150?img=7', '2024-03-12', FALSE),
 ('user8@email.com', 'Henry Garcia', '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W', 'https://i.pravatar.cc/150?img=8', '2024-03-20', FALSE),
 ('user9@email.com', 'Isabella Martinez', '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W', 'https://i.pravatar.cc/150?img=9', '2024-04-02', FALSE),

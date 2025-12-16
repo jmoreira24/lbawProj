@@ -2,10 +2,6 @@
 
 @section('title', 'Checkout')
 
-@push('styles')
-    <link rel="stylesheet" href="{{ asset('css/cart.css') }}">
-@endpush
-
 @section('content')
 <div class="container my-4">
     <h4 class="fw-bold">Order Summary</h4>

@@ -1,3 +1,5 @@
+CREATE SCHEMA IF NOT EXISTS thingy;
+
 DROP TRIGGER IF EXISTS recalc_total_on_item_change ON order_item;
 DROP TRIGGER IF EXISTS update_order_total ON "order";
 DROP TRIGGER IF EXISTS check_cart_quantity ON shopping_cart_item;
