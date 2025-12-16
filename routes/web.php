@@ -121,6 +121,10 @@ Route::post('/customer/{id}/edit', [CustomerController::class, 'updateProfile'])
     ->name('customer.update')
     ->middleware('auth');
 
+//Delete my account
+Route::middleware('auth')->delete('/profile', [CustomerController::class, 'deleteAccount'])
+    ->name('customer.delete');
+
 // Wishlist
 Route::middleware('auth')->group(function () {
     Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
