@@ -15,6 +15,7 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\NotificationController;
 
 // Currenty no home page yet, products list page as a subtitute
 Route::redirect('/', '/products');
@@ -133,6 +134,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/wishlist/toggle', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
 });
 
+// Notifications
+Route::middleware('auth')->prefix('notifications')->name('notifications.')->group(function () {
+    Route::get('/', [NotificationController::class, 'index'])->name('index');
+    Route::post('/{id}/read', [NotificationController::class, 'markAsRead'])->name('markAsRead');
+    Route::post('/read-all', [NotificationController::class, 'markAllAsRead'])->name('markAllAsRead');
+    Route::get('/unread-count', [NotificationController::class, 'getUnreadCount'])->name('unreadCount');
+});
+
 
 // Admin Authentication
 Route::controller(AdminLoginController::class)->group(function () {
@@ -150,5 +159,15 @@ Route::middleware('isAdmin')->prefix('admin')->name('admin.')->group(function ()
         Route::get('/customers/{id}/edit', 'editCustomer')->name('customers.edit');
         Route::put('/customers/{id}', 'updateCustomer')->name('customers.update');
         Route::post('/customers/{id}/toggle-block', 'toggleBlock')->name('customers.toggleBlock');
+    });
+    
+    // Product Management
+    Route::controller(AdminController::class)->prefix('products')->name('products.')->group(function () {
+        Route::get('/', 'listProducts')->name('index');
+        Route::get('/create', 'createProduct')->name('create');
+        Route::post('/', 'storeProduct')->name('store');
+        Route::get('/{id}/edit', 'editProduct')->name('edit');
+        Route::put('/{id}', 'updateProduct')->name('update');
+        Route::delete('/{id}', 'destroyProduct')->name('destroy');
     });
 });

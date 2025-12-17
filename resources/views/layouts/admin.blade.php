@@ -25,6 +25,21 @@
             <header class="d-flex align-items-center justify-content-between p-3 border-bottom">
                 <h1><a href="{{ route('admin.customers.index') }}">TechFlow</a></h1>
 
+                <nav class="d-flex align-items-center gap-3">
+                    @php
+                        $isCustomersPage = request()->routeIs('admin.customers.*') || str_contains(request()->path(), 'admin/customers');
+                        $isProductsPage = request()->routeIs('admin.products.*') || str_contains(request()->path(), 'admin/products');
+                    @endphp
+                    <a href="{{ route('admin.customers.index') }}" 
+                       class="btn btn-sm {{ $isCustomersPage ? 'btn-outline-light' : 'btn-link text-white text-decoration-none' }}">
+                        Customers
+                    </a>
+                    <a href="{{ route('admin.products.index') }}" 
+                       class="btn btn-sm {{ $isProductsPage ? 'btn-outline-light' : 'btn-link text-white text-decoration-none' }}">
+                        Products
+                    </a>
+                </nav>
+
                 <div class="d-flex align-items-center header-actions">
                     @auth('admin')
                         <span class="text-white" style="padding: 0.375rem 0.75rem; font-size: 0.875rem;">

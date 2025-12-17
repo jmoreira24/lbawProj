@@ -17,12 +17,14 @@ class Product extends Model
         'stock',
         'description',
         'image_url',
-        'category_id'
+        'category_id',
+        'creation_date'
     ];
     
     protected $casts = [
         'price' => 'decimal:2',
-        'stock' => 'integer'
+        'stock' => 'integer',
+        'creation_date' => 'date'
     ];
     
     public function category(): BelongsTo
