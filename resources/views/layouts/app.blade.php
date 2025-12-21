@@ -78,6 +78,8 @@
             <section id="content">
                 @yield('content')
             </section>
+            
+            @include('partials.footer')
         </main>
 
         <!-- Global message container for fixed positioning at bottom-right -->
