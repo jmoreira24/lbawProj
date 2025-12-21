@@ -20,6 +20,9 @@ use App\Http\Controllers\NotificationController;
 // Currenty no home page yet, products list page as a subtitute
 Route::redirect('/', '/products');
 
+// About Us page
+Route::view('/about', 'pages.about')->name('about');
+
 
 // Product
 Route::controller(ProductController::class)->group(function () {
