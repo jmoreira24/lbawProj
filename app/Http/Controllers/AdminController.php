@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Str;
+
 
 class AdminController extends Controller
 {
@@ -118,23 +120,32 @@ class AdminController extends Controller
         return redirect()->route('admin.customers.index')->with('success', 'Customer updated successfully.');
     }
 
-    public function destroyCustomer($id)
-    {
-        $customer = Customer::findOrFail($id);
+  public function destroyCustomer(Request $request, $id)
+{
+    $customer = Customer::findOrFail($id);
 
-        $customer->delete();
+    // Anonymize customer data (keeps orders/reviews/comments)
+    $customer->name = 'Anonymous User';
+    $customer->email = 'deleted_' . $customer->id . '@anonymous.local';
+    $customer->password = Hash::make(Str::random(32));
+    $customer->image_url = null;
+    $customer->is_blocked = true;
 
-        if ($request->wantsJson() || $request->ajax()) {
+    $customer->save();
+
+    if ($request->wantsJson() || $request->ajax()) {
         return response()->json([
             'success' => true,
-            'message' => 'Customer account deleted successfully.',
+            'message' => 'Customer account anonymized successfully.',
             'customer_id' => $id,
         ]);
-        }
-        return redirect()->route('admin.customers.index')->with('success', 'Customer deleted successfully.');
-
-    
     }
+
+    return redirect()
+        ->route('admin.customers.index')
+        ->with('success', 'Customer account anonymized successfully.');
+}
+
 
     public function toggleBlock($id)
     {
