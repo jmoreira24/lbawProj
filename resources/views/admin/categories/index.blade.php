@@ -56,14 +56,14 @@
                                 {{ $category->products_count }} products
                             </td>
                             <td class="text-center">
-                                <div class="btn-group btn-group-sm" role="group">
+                                <div class="btn-group" role="group">
                                     <a href="{{ route('admin.categories.edit', $category->id) }}" 
-                                       class="btn btn-outline-primary" 
+                                       class="btn btn-sm btn-primary" 
                                        title="Edit">
-                                        <i class="bi bi-pencil-square"></i> Edit
+                                        <i class="bi bi-pencil"></i> Edit
                                     </a>
                                     <button type="button" 
-                                            class="btn btn-outline-danger delete-category-btn"
+                                            class="btn btn-sm btn-danger delete-category-btn"
                                             data-category-id="{{ $category->id }}"
                                             data-category-name="{{ $category->name }}"
                                             data-products-count="{{ $category->products_count }}"
