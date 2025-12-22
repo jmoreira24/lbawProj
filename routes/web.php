@@ -17,7 +17,6 @@ use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\NotificationController;
-use App\Http\Controllers\NotificationController;
 
 // Currenty no home page yet, products list page as a subtitute
 Route::redirect('/', '/products');

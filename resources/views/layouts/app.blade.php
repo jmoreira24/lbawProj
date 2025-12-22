@@ -53,7 +53,7 @@
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end" style="min-width: 300px;" id="notificationList">
                                 <li class="dropdown-header d-flex justify-content-between align-items-center">
-                                    <span>Notifications</span>
+                                    <span style="font-size: 1.1rem; font-weight: 700;">Notifications</span>
                                     <button class="btn btn-link btn-sm p-0 text-decoration-none" id="markAllReadBtn" title="Mark all as read">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
                                             <path d="M12.354 4.354a.5.5 0 0 0-.708-.708L5 10.293 1.854 7.146a.5.5 0 1 0-.708.708l3.5 3.5a.5.5 0 0 0 .708 0zm-4.208 7-.896-.897.707-.707.543.543 6.646-6.647a.5.5 0 0 1 .708.708l-7 7a.5.5 0 0 1-.708 0"/>

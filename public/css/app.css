@@ -1,9 +1,26 @@
+html, body {
+    height: 100%;
+}
+
 body {
     background-color: #efefef;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
 }
 
 main > header {
     background-color: #0d6efd;
+}
+
+#content {
+    flex: 1;
+    padding-bottom: 300px;
 }
 
 /* Create Customers */
