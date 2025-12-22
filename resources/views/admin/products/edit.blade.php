@@ -111,7 +111,6 @@
                             @error('image_url')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
-                            <small class="text-muted">Optional: Enter the full URL of the product image</small>
                         </div>
 
                         <div class="mb-3">
