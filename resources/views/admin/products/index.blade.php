@@ -81,9 +81,7 @@
                                 <td>{{ $product->category ? $product->category->name : 'N/A' }}</td>
                                 <td class="text-center">€{{ number_format($product->price, 2) }}</td>
                                 <td class="text-center">
-                                    <span class="badge {{ $product->stock > 10 ? 'bg-success' : ($product->stock > 0 ? 'bg-warning' : 'bg-danger') }}">
-                                        {{ $product->stock }}
-                                    </span>
+                                    {{ $product->stock }}
                                 </td>
                                 <td class="text-center">{{ $product->creation_date->format('d M Y') }}</td>
                                 <td class="text-center">
