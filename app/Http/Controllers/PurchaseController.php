@@ -20,4 +20,19 @@ class PurchaseController extends Controller
             'orders' => $orders
         ]);
     }
+
+    public function show($id)
+    {
+        $order = Order::findOrFail($id);
+
+        if ($order->customer_id !== Auth::id()) {
+            abort(403, 'Unauthorized access to this order.');
+        }
+
+        $order->load('orderItems.product');
+
+        return view('pages.order-details', [
+            'order' => $order
+        ]);
+    }
 }

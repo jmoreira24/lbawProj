@@ -56,7 +56,7 @@
                                 {{ $category->products_count }} products
                             </td>
                             <td class="text-center">
-                                <div class="btn-group" role="group">
+                                <div class="d-flex gap-2 justify-content-center">
                                     <a href="{{ route('admin.categories.edit', $category->id) }}" 
                                        class="btn btn-sm btn-primary" 
                                        title="Edit">
@@ -79,7 +79,7 @@
             </div>
 
             <!-- Pagination -->
-            <div class="card-footer d-flex justify-content-between align-items-center">
+            <div class="card-footer d-flex justify-content-between align-items-center mt-4">
                 <div class="text-muted">
                     Showing {{ $categories->firstItem() }} to {{ $categories->lastItem() }} of {{ $categories->total() }} categories
                 </div>

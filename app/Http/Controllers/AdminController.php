@@ -194,7 +194,7 @@ class AdminController extends Controller
         }
 
         // Newest products first
-        $products = $query->orderBy('creation_date', 'desc')->paginate(15);
+        $products = $query->orderBy('creation_date', 'desc')->paginate(10);
         $categories = Category::all();
 
         // Return JSON for AJAX requests
@@ -384,7 +384,7 @@ class AdminController extends Controller
             $query->where('status', $request->status);
         }
 
-        $orders = $query->orderBy('creation_date', 'desc')->paginate(15);
+        $orders = $query->orderBy('creation_date', 'desc')->paginate(10);
 
         return view('admin.orders.index', [
             'orders' => $orders,

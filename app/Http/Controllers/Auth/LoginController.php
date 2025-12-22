@@ -28,7 +28,7 @@ class LoginController extends Controller
  
         // Try as admin first
         if (Auth::guard('admin')->attempt($credentials, $request->filled('remember'))) {
-            return redirect()->intended(route('admin.customers.index'));
+            return redirect()->intended(route('admin.dashboard'));
         }
 
         // Try as customer

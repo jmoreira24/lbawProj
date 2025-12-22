@@ -122,6 +122,44 @@ function showEmptyCart() {
   }
 }
 
+// Function to delete review from inline form without confirmation
+function deleteReviewFromForm(reviewId) {
+  const csrf = getCsrfToken();
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = '/reviews/' + reviewId;
+  
+  const csrfField = document.createElement('input');
+  csrfField.type = 'hidden';
+  csrfField.name = '_token';
+  csrfField.value = csrf;
+  
+  const methodField = document.createElement('input');
+  methodField.type = 'hidden';
+  methodField.name = '_method';
+  methodField.value = 'DELETE';
+  
+  form.appendChild(csrfField);
+  form.appendChild(methodField);
+  
+  fetch(form.action, {
+    method: 'POST',
+    body: new FormData(form),
+    headers: {
+      'Accept': 'application/json',
+      'X-CSRF-TOKEN': csrf
+    }
+  })
+  .then(response => {
+    if (response.ok) {
+      // Review deleted successfully - just reload the page
+      location.reload();
+    } else {
+      console.error('Delete failed');
+    }
+  })
+  .catch(error => console.error('Delete error:', error));
+}
 
 function initSearchForm() {
   const searchInput = document.getElementById('headerSearchInput');
@@ -600,13 +638,9 @@ function initReviewForm() {
                   <small class="text-muted">${new Date(data.review.creation_date).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: '2-digit' })}</small>
                 </div>
                 
-                <div class="btn-group" role="group">
-                  <button class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#editReview${data.review.id}">Edit</button>
-                  <form method="POST" action="/reviews/${data.review.id}" style="display: inline;">
-                    <input type="hidden" name="_token" value="${csrf}">
-                    <input type="hidden" name="_method" value="DELETE">
-                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?')">Delete</button>
-                  </form>
+                <div class="d-flex gap-2">
+                  <button class="btn btn-sm btn-primary" data-bs-toggle="collapse" data-bs-target="#editReview${data.review.id}">Edit</button>
+                  <button type="button" class="btn btn-sm btn-danger" onclick="deleteReviewFromForm(${data.review.id})">Delete</button>
                 </div>
               </div>
               
@@ -803,6 +837,10 @@ document.addEventListener('DOMContentLoaded', () => {
   initDeleteReviewButtons();
   initCategoryFilter();
   
+  // Attach pagination handlers on initial page load
+  const currentCategory = new URLSearchParams(window.location.search).get('category') || '';
+  attachPaginationHandlers(currentCategory);
+  
   // Update cart badge immediately on page load
   updateCartBadge();
   
@@ -887,39 +925,57 @@ function initCategoryFilter() {
     categoryLinks.forEach(link => {
         link.addEventListener('click', function(e) {
             e.preventDefault();
-            
             const categoryId = this.getAttribute('data-category');
-            
-            // Update active state
-            document.querySelectorAll('#categoryList .list-group-item').forEach(item => {
-                item.classList.remove('active');
-            });
-            this.closest('.list-group-item').classList.add('active');
-            
-            // Build URL with category parameter
-            const url = new URL(window.location.origin + '/products');
-            if (categoryId) {
-                url.searchParams.append('category', categoryId);
-            }
-            
-            // Fetch partial HTML from server
-            fetch(url.toString(), {
-                headers: { 'Accept': 'application/json' }
-            })
-            .then(response => response.json())
-            .then(data => {
-                // Update products container with partial HTML
-                const productsContainer = document.getElementById('productsContainer');
-                productsContainer.innerHTML = data.products;
-                
-                // Update pagination with partial HTML
-                const paginationContainer = document.getElementById('paginationContainer');
-                paginationContainer.innerHTML = data.pagination;
-                
-                // Update URL without reload
-                window.history.pushState({category: categoryId}, '', url.toString());
-            })
-            .catch(error => console.error('Category filter error:', error));
+            loadProductsWithCategory(categoryId);
+        });
+    });
+}
+
+function loadProductsWithCategory(categoryId, page = 1) {
+    document.querySelectorAll('#categoryList .list-group-item').forEach(item => {
+        item.classList.remove('active');
+    });
+    if (categoryId) {
+        const link = document.querySelector(`.category-link[data-category="${categoryId}"]`);
+        if (link) link.closest('.list-group-item').classList.add('active');
+    } else {
+        const link = document.querySelector('.category-link[data-category=""]');
+        if (link) link.closest('.list-group-item').classList.add('active');
+    }
+    
+    const url = new URL(window.location.origin + '/products');
+    if (categoryId) {
+        url.searchParams.append('category', categoryId);
+    }
+    if (page > 1) {
+        url.searchParams.append('page', page);
+    }
+    url.searchParams.append('ajax', '1');
+    
+    fetch(url.toString(), {
+        headers: { 'Accept': 'application/json' }
+    })
+    .then(response => response.json())
+    .then(data => {
+        const productsContainer = document.getElementById('productsContainer');
+        productsContainer.innerHTML = data.products;
+        const paginationContainer = document.getElementById('paginationContainer');
+        paginationContainer.innerHTML = data.pagination;
+        attachPaginationHandlers(categoryId);
+        const cleanUrl = url.toString().replace('&ajax=1', '').replace('?ajax=1', '');
+        window.history.pushState({category: categoryId, page: page}, '', cleanUrl);
+    })
+    .catch(error => console.error('Product filter error:', error));
+}
+
+function attachPaginationHandlers(categoryId) {
+    const paginationLinks = document.querySelectorAll('#paginationContainer .page-link');
+    paginationLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const url = new URL(this.href);
+            const page = url.searchParams.get('page') || 1;
+            loadProductsWithCategory(categoryId, page);
         });
     });
 }

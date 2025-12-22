@@ -47,11 +47,13 @@
                                 <button id="add-to-cart-btn" class="btn btn-primary" @if($product->stock == 0) disabled @endif>Add to cart</button>
                             </form>
 
-                            <button class="btn {{ \App\Http\Controllers\WishlistController::isInWishlist($product->id) ? 'btn-danger' : 'btn-primary' }} wishlist-btn"
-                                    data-product-id="{{ $product->id }}"
-                                    data-in-wishlist="{{ \App\Http\Controllers\WishlistController::isInWishlist($product->id) ? 1 : 0 }}">
-                                {{ \App\Http\Controllers\WishlistController::isInWishlist($product->id) ? 'Remove from Wishlist' : 'Add to Wishlist' }}
-                            </button>
+                            @auth
+                                <button class="btn {{ \App\Http\Controllers\WishlistController::isInWishlist($product->id) ? 'btn-danger' : 'btn-primary' }} wishlist-btn"
+                                        data-product-id="{{ $product->id }}"
+                                        data-in-wishlist="{{ \App\Http\Controllers\WishlistController::isInWishlist($product->id) ? 1 : 0 }}">
+                                    {{ \App\Http\Controllers\WishlistController::isInWishlist($product->id) ? 'Remove from Wishlist' : 'Add to Wishlist' }}
+                                </button>
+                            @endauth
 
                         </div>
                             <a href="{{ route('products.index') }}" class="btn btn-link my-2">Back to products</a>
@@ -115,12 +117,101 @@
         @endauth
 
         <div id="reviewsList">
-            @include('partials.reviews-list')
+            @include('partials.reviews-list', [
+                'reviews' => $product->reviews()->orderBy('creation_date', 'desc')->paginate(3)
+            ])
         </div>
 
-        <div class="mt-4">
-            {{ $product->reviews()->orderBy('creation_date', 'desc')->paginate(5)->links() }}
+        <div id="reviewsPaginationContainer" class="mt-4">
+            {{ $product->reviews()->orderBy('creation_date', 'desc')->paginate(3)->links() }}
         </div>
+    </div>
+</div>
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const productId = {{ $product->id }};
+    initReviewPagination(productId);
+    initReviewForm(productId);
+});
+
+function initReviewForm(productId) {
+    const reviewForm = document.getElementById('reviewFormElement');
+    if (reviewForm) {
+        reviewForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            
+            try {
+                const response = await fetch(this.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    // Reset form and close collapse
+                    reviewForm.reset();
+                    const collapse = document.getElementById('reviewForm');
+                    if (collapse) {
+                        collapse.classList.remove('show');
+                    }
+                    
+                    // Reload reviews starting from page 1
+                    loadReviews(productId, 1);
+                } else {
+                    const errors = await response.json();
+                    console.error('Review submission error:', errors);
+                }
+            } catch (error) {
+                console.error('Review form error:', error);
+            }
+        });
+    }
+}
+
+function loadReviews(productId, page = 1) {
+    const url = new URL(window.location.origin + `/products/${productId}/reviews-list`);
+    url.searchParams.append('page', page);
+    url.searchParams.append('ajax', '1');
+    
+    fetch(url.toString(), {
+        headers: { 'Accept': 'application/json' }
+    })
+    .then(response => response.json())
+    .then(data => {
+        const reviewsContainer = document.getElementById('reviewsList');
+        reviewsContainer.innerHTML = data.reviews;
+        const paginationContainer = document.getElementById('reviewsPaginationContainer');
+        paginationContainer.innerHTML = data.pagination;
+        attachReviewPaginationHandlers(productId);
+        const cleanUrl = url.toString().replace('&ajax=1', '').replace('?ajax=1', '');
+        window.history.pushState({page: page}, '', cleanUrl);
+    })
+    .catch(error => console.error('Reviews pagination error:', error));
+}
+
+function attachReviewPaginationHandlers(productId) {
+    const paginationLinks = document.querySelectorAll('#reviewsPaginationContainer .page-link');
+    paginationLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const url = new URL(this.href);
+            const page = url.searchParams.get('page') || 1;
+            loadReviews(productId, page);
+        });
+    });
+}
+
+function initReviewPagination(productId) {
+    attachReviewPaginationHandlers(productId);
+}
+</script>
+@endpush
     </div>
 </div>
 

@@ -43,7 +43,7 @@
                                 ->count();
                         @endphp
                         <div class="dropdown">
-                            <button class="btn p-0 border-0 bg-transparent text-white position-relative" type="button" data-bs-toggle="dropdown" id="notificationDropdown" style="font-size: 1.3rem;">
+                            <button class="btn p-0 border-0 bg-transparent text-white position-relative" type="button" data-bs-toggle="dropdown" id="notificationDropdown" style="font-size: 1.3rem; margin-right: 1rem;">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="white" viewBox="0 0 16 16">
                                     <path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2m.995-14.901a1 1 0 1 0-1.99 0A5 5 0 0 0 3 6c0 1.098-.5 6-2 7h14c-1.5-1-2-5.902-2-7 0-2.42-1.72-4.44-4.005-4.901"/>
                                 </svg>
@@ -85,27 +85,21 @@
                             </ul>
                         </div>
                     @else
-                        <a class="btn btn-primary" href="{{ route('login') }}">Login</a>
-                        <a class="btn btn-primary" href="{{ route('register') }}">Register</a>
+                        <div style="display: flex; gap: 0.75rem; align-items: center;">
+                            <div style="display: flex; gap: 0.75rem;">
+                                <a class="btn btn-outline-light" href="{{ route('login') }}">Login</a>
+                                <a class="btn btn-outline-light" href="{{ route('register') }}">Register</a>
+                            </div>
+
+                            @php
+                                $cartCount = \App\Http\Controllers\CartController::getCartCountForDisplay(request());
+                            @endphp
+
+                            <a class="btn btn-outline-light" href="{{ route('cart.index') }}">
+                                Cart <span id="cart-count-badge" class="badge bg-light text-dark">{{ $cartCount }}</span>
+                            </a>
+                        </div>
                     @endauth
-
-                    @php
-                        $cartCount = 0;
-                        if (\Illuminate\Support\Facades\Auth::check()) {
-                            $customerId = \Illuminate\Support\Facades\Auth::id();
-                            $shoppingCart = \Illuminate\Support\Facades\DB::table('shopping_cart')->where('customer_id', $customerId)->first();
-                            if ($shoppingCart) {
-                                $cartCount = (int) \Illuminate\Support\Facades\DB::table('shopping_cart_item')->where('shopping_cart_id', $shoppingCart->id)->sum('quantity');
-                            }
-                        } else {
-                            $sessionCart = session('cart', []);
-                            $cartCount = array_sum($sessionCart);
-                        }
-                    @endphp
-
-                    <a class="btn btn-primary" href="{{ route('cart.index') }}">
-                        Cart <span id="cart-count-badge" class="badge bg-light text-dark">{{ $cartCount }}</span>
-                    </a>
                 </div>
             </header>
 

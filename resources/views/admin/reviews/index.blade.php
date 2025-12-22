@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="container-fluid">
-    <h2 class="fw-bold mb-3">Review Moderation</h2>
+    <h3 class="fw-bold mb-3">Review Moderation</h3>
 
     <div class="card">
         <div class="card-body">
@@ -23,6 +23,16 @@
 
         @if($reviews->count() > 0)
             <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th class="text-center">Product</th>
+                        <th class="text-center">Customer</th>
+                        <th class="text-center">Rating</th>
+                        <th class="text-center">Content</th>
+                        <th class="text-center">Date</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
                 <tbody id="reviewsTableBody">
                     @foreach($reviews as $review)
                         <tr>
@@ -73,7 +83,7 @@
                 </tbody>
             </table>
 
-            <div class="card-footer d-flex justify-content-between align-items-center">
+            <div class="card-footer d-flex justify-content-between align-items-center mt-4">
                 <nav aria-label="Page navigation" class="mt-3">
                     {{ $reviews->links() }}
                 </nav>

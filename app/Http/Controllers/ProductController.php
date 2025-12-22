@@ -24,13 +24,14 @@ class ProductController extends Controller
         $query->orderBy('creation_date', 'desc');
 
         // 12 items per page
-        $products = $query->paginate(12)->appends($request->except('page'));
+        // Preserve all query parameters except 'page' and 'ajax' in pagination links
+        $products = $query->paginate(12)->appends($request->except(['page', 'ajax']));
         
         // Retrieve all categories for the filter sidebar
         $categories = Category::all();
 
-        // Return partial HTML for AJAX requests
-        if ($request->wantsJson()) {
+        // Return partial HTML for AJAX requests (check Accept header or ajax parameter)
+        if ($request->wantsJson() || $request->header('Accept') === 'application/json' || $request->has('ajax')) {
             return response()->json([
                 'products' => view('partials.products-grid', ['products' => $products])->render(),
                 'pagination' => (string) $products->links(),
@@ -64,10 +65,29 @@ class ProductController extends Controller
         ]);
     }
 
-    public function getReviewsList(Product $product)
+    public function getReviewsList(Product $product, Request $request)
     {
-        $product->load('reviews.customer');
+        $page = $request->input('page', 1);
+        
+        // Paginate reviews: 3 per page, ordered by newest first
+        $reviews = $product->reviews()
+            ->with('customer')
+            ->orderBy('creation_date', 'desc')
+            ->paginate(3, ['*'], 'page', $page);
+
+        // Return partial HTML for AJAX requests
+        if ($request->has('ajax')) {
+            return response()->json([
+                'reviews' => view('partials.reviews-list', [
+                    'reviews' => $reviews,
+                    'product' => $product
+                ])->render(),
+                'pagination' => (string) $reviews->links(),
+            ]);
+        }
+
         return view('partials.reviews-list', [
+            'reviews' => $reviews,
             'product' => $product
         ])->render();
     }

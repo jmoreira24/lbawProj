@@ -62,36 +62,19 @@
                                            class="btn btn-sm btn-primary">
                                             <i class="bi bi-eye"></i> View
                                         </a>
-
-                                        <div class="dropdown">
-                                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle"
-                                                    type="button"
-                                                    data-bs-toggle="dropdown"
-                                                    aria-expanded="false">
-                                                <i class="bi bi-three-dots-vertical"></i>
+                                        <a href="{{ route('admin.customers.edit', $customer->id) }}"
+                                           class="btn btn-sm btn-primary">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </a>
+                                        <form action="{{ route('admin.customers.toggleBlock', $customer->id) }}"
+                                              method="POST"
+                                              class="toggle-block-form">
+                                            @csrf
+                                            <button type="submit"
+                                                    class="btn btn-sm {{ $customer->is_blocked ? 'btn-outline-success' : 'btn-danger' }}">
+                                                {{ $customer->is_blocked ? 'Unblock' : 'Block' }}
                                             </button>
-
-                                            <ul class="dropdown-menu dropdown-menu-end">
-                                                <li>
-                                                    <a class="dropdown-item"
-                                                       href="{{ route('admin.customers.edit', $customer->id) }}">
-                                                        <i class="bi bi-pencil me-2"></i> Edit
-                                                    </a>
-                                                </li>
-                                                <li>
-                                                    <form action="{{ route('admin.customers.toggleBlock', $customer->id) }}"
-                                                          method="POST"
-                                                          class="dropdown-item p-0 m-0">
-                                                        @csrf
-                                                        <button type="submit"
-                                                                class="btn btn-link dropdown-item text-danger">
-                                                            <i class="bi bi-{{ $customer->is_blocked ? 'unlock' : 'lock' }} me-2"></i>
-                                                            {{ $customer->is_blocked ? 'Unblock' : 'Block' }}
-                                                        </button>
-                                                    </form>
-                                                </li>
-                                            </ul>
-                                        </div>
+                                        </form>
                                     </div>
                                 </td>
                             </tr>
@@ -100,7 +83,7 @@
                 </table>
             </div>
 
-            <div class="card-footer d-flex justify-content-between align-items-center">
+            <div class="card-footer d-flex justify-content-between align-items-center mt-4">
                 <nav aria-label="Page navigation" class="mt-3">
                     {{ $customers->links() }}
                 </nav>
@@ -125,15 +108,13 @@
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // Handle toggle block forms
-    document.querySelectorAll('.dropdown-menu form').forEach(form => {
+    document.querySelectorAll('.toggle-block-form').forEach(form => {
         form.addEventListener('submit', function(e) {
             e.preventDefault();
             
             const formData = new FormData(this);
             const url = this.action;
             const row = this.closest('tr');
-            const customerId = this.querySelector('[data-customer-id]')?.dataset.customerId || 
-                             url.match(/\/(\d+)\/toggle-block/)?.[1];
             
             fetch(url, {
                 method: 'POST',
@@ -153,14 +134,15 @@ document.addEventListener('DOMContentLoaded', function() {
                         statusCell.innerHTML = '<span class="badge bg-success">Active</span>';
                     }
                     
-                    // Update button text and icon
-                    const button = this.querySelector('button[type="submit"]');
-                    const icon = button.querySelector('i');
-                    const text = data.customer.is_blocked ? 'Unblock' : 'Block';
-                    const iconClass = data.customer.is_blocked ? 'bi-unlock' : 'bi-lock';
-                    
-                    icon.className = `bi ${iconClass} me-2`;
-                    button.childNodes[button.childNodes.length - 1].textContent = ` ${text}`;
+                    // Update button
+                    const button = form.querySelector('button[type="submit"]');
+                    if (data.customer.is_blocked) {
+                        button.className = 'btn btn-sm btn-outline-success';
+                        button.textContent = 'Unblock';
+                    } else {
+                        button.className = 'btn btn-sm btn-danger';
+                        button.textContent = 'Block';
+                    }
                     
                     // Show success message
                     const container = document.querySelector('.admin-container');

@@ -4,17 +4,7 @@
 
 @section('content')
 <div class="container-fluid admin-container">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="fw-bold mb-0">Admin Dashboard</h2>
-        <div class="d-flex gap-2">
-            <a href="{{ route('admin.products.create') }}" class="btn btn-success">
-                <i class="bi bi-plus-circle me-1"></i> Add New Product
-            </a>
-            <a href="{{ route('admin.categories.create') }}" class="btn btn-secondary">
-                <i class="bi bi-tags me-1"></i> Add New Category
-            </a>
-        </div>
-    </div>
+    <h2 class="fw-bold mb-4">Admin Dashboard</h2>
 
     <div class="row g-3 mb-4">
         <div class="col-md-3">
@@ -51,12 +41,12 @@
         </div>
     </div>
 
-    <div class="row g-3">
+    <div class="row g-3 mb-4">
         <div class="col-lg-6">
             <div class="card h-100">
                 <div class="card-header bg-white d-flex justify-content-between align-items-center">
                     <span class="fw-semibold">Latest Orders</span>
-                    <a href="{{ route('admin.orders.index') }}" class="btn btn-sm btn-outline-primary">View All</a>
+                    <a href="{{ route('admin.orders.index') }}" class="btn btn-sm btn-outline-primary">View Orders</a>
                 </div>
                 <div class="card-body p-0">
                     @if($recentOrders->count() > 0)
@@ -138,6 +128,15 @@
                 </div>
             </div>
         </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2 justify-content-end">
+        <a href="{{ route('admin.products.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i> Add New Product
+        </a>
+        <a href="{{ route('admin.categories.create') }}" class="btn btn-primary">
+            <i class="bi bi-tags me-1"></i> Add New Category
+        </a>
     </div>
 </div>
 @endsection

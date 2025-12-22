@@ -1,5 +1,6 @@
 html, body {
     height: 100%;
+    overflow-x: hidden;
 }
 
 body {
@@ -12,14 +13,28 @@ main {
     display: flex;
     flex-direction: column;
     flex: 1;
+    max-width: 100%;
+    width: 100%;
+    margin: 0 auto;
 }
 
 main > header {
     background-color: #0d6efd;
+    width: 100%;
 }
 
 #content {
     flex: 1;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+#content > section,
+#content > .container {
+    width: 100%;
+    max-width: 1200px;
+    padding: 0 15px;
 }
 
 /* Create Customers */

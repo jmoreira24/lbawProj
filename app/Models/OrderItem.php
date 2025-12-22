@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class OrderItem extends Model
 {
     public $timestamps = false;
+    public $incrementing = false;
     protected $table = 'order_item';
+    protected $primaryKey = ['order_id', 'product_id'];
 
     protected $fillable = ['order_id', 'product_id', 'quantity', 'unit_price'];
 

@@ -36,6 +36,20 @@ class CartController extends Controller
         return array_reduce($lines, fn($sum, $line) => $sum + $line['line_total'], 0.0);
     }
 
+    public static function getCartCountForDisplay(Request $request): int
+    {
+        if (Auth::check()) {
+            $cart = ShoppingCart::where('customer_id', Auth::id())->first();
+            if ($cart) {
+                return (int) $cart->items()->sum('quantity');
+            }
+            return 0;
+        } else {
+            $sessionCart = $request->session()->get('cart', []);
+            return array_sum($sessionCart);
+        }
+    }
+
     public function displayCart(Request $request): View
     {
         $items = [];

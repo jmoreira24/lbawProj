@@ -32,19 +32,19 @@
                         $isReviewsPage = request()->routeIs('admin.reviews.*') || str_contains(request()->path(), 'admin/reviews');
                     @endphp
                     <a href="{{ route('admin.dashboard') }}" 
-                       class="btn btn-sm {{ $isDashboardPage ? 'btn-outline-light' : 'btn-link text-white text-decoration-none' }}">
+                       class="btn {{ $isDashboardPage ? 'btn-outline-light' : 'btn-link text-white text-decoration-none' }}">
                         Dashboard
                     </a>
                     <a href="{{ route('admin.customers.index') }}" 
-                       class="btn btn-sm {{ $isCustomersPage ? 'btn-outline-light' : 'btn-link text-white text-decoration-none' }}">
+                       class="btn {{ $isCustomersPage ? 'btn-outline-light' : 'btn-link text-white text-decoration-none' }}">
                         Customers
                     </a>
                     <a href="{{ route('admin.products.index') }}" 
-                       class="btn btn-sm {{ $isProductsPage ? 'btn-outline-light' : 'btn-link text-white text-decoration-none' }}">
+                       class="btn {{ $isProductsPage ? 'btn-outline-light' : 'btn-link text-white text-decoration-none' }}">
                         Products
                     </a>
                     <a href="{{ route('admin.orders.index') }}" 
-                       class="btn btn-sm {{ $isOrdersPage ? 'btn-outline-light' : 'btn-link text-white text-decoration-none' }}">
+                       class="btn {{ $isOrdersPage ? 'btn-outline-light' : 'btn-link text-white text-decoration-none' }}">
                         Orders
                     </a>
                     <a href="{{ route('admin.reviews.index') }}" 
@@ -55,10 +55,10 @@
 
                 <div class="d-flex align-items-center header-actions">
                     @auth('admin')
-                        <span class="text-white" style="padding: 0.375rem 0.75rem; font-size: 0.875rem;">
+                        <span class="text-white btn">
                             {{ Auth::guard('admin')->user()->name }}
                         </span>
-                        <a href="{{ route('logout') }}" class="btn btn-sm btn-outline-light">Logout</a>
+                        <a href="{{ route('logout') }}" class="btn btn-outline-light">Logout</a>
                     @endauth
                 </div>
             </header>
