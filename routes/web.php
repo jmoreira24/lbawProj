@@ -24,6 +24,12 @@ Route::redirect('/', '/products');
 // About Us page
 Route::view('/about', 'pages.about')->name('about');
 
+// Contact Us page
+Route::view('/contact', 'pages.contact')->name('contact');
+
+//main features
+Route::view('/features', 'pages.features')->name('features');
+
 
 // Product
 Route::controller(ProductController::class)->group(function () {
@@ -180,6 +186,7 @@ Route::middleware('auth')->prefix('notifications')->name('notifications.')->grou
 // Admin Routes
 Route::middleware('isAdmin')->prefix('admin')->name('admin.')->group(function () {
     Route::controller(AdminController::class)->group(function () {
+        Route::get('/dashboard', 'dashboard')->name('dashboard');
         Route::get('/customers', 'listCustomer')->name('customers.index');
         Route::get('/customers/create', 'createCustomer')->name('customers.create');
         Route::post('/customers', 'storeCustomer')->name('customers.store');
