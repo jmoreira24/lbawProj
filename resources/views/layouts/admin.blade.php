@@ -74,5 +74,17 @@
                 @yield('content')
             </section>
         </main>
+        <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const alert = document.querySelector('.alert.alert-success');
+            if (!alert) {
+                return;
+            }
+
+            setTimeout(() => {
+                alert.remove();
+            }, 2000);
+        });
+        </script>
     </body>
 </html>
