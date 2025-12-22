@@ -53,7 +53,7 @@
                             <td>{{ $category->id }}</td>
                             <td class="fw-semibold">{{ $category->name }}</td>
                             <td class="text-center">
-                                <span class="badge bg-info text-dark">{{ $category->products_count }} products</span>
+                                {{ $category->products_count }} products
                             </td>
                             <td class="text-center">
                                 <div class="btn-group btn-group-sm" role="group">
