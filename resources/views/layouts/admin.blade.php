@@ -21,14 +21,19 @@
         <main>
             <!-- Same Header as Main App -->
             <header class="d-flex align-items-center justify-content-between p-3 border-bottom">
-                <h1><a href="{{ route('admin.customers.index') }}">TechFlow</a></h1>
+                <h1><a href="{{ route('admin.dashboard') }}">TechFlow</a></h1>
 
                 <nav class="d-flex align-items-center gap-3">
                     @php
+                        $isDashboardPage = request()->routeIs('admin.dashboard') || str_contains(request()->path(), 'admin/dashboard');
                         $isCustomersPage = request()->routeIs('admin.customers.*') || str_contains(request()->path(), 'admin/customers');
                         $isProductsPage = request()->routeIs('admin.products.*') || str_contains(request()->path(), 'admin/products');
                         $isOrdersPage = request()->routeIs('admin.orders.*') || str_contains(request()->path(), 'admin/orders');
                     @endphp
+                    <a href="{{ route('admin.dashboard') }}" 
+                       class="btn btn-sm {{ $isDashboardPage ? 'btn-outline-light' : 'btn-link text-white text-decoration-none' }}">
+                        Dashboard
+                    </a>
                     <a href="{{ route('admin.customers.index') }}" 
                        class="btn btn-sm {{ $isCustomersPage ? 'btn-outline-light' : 'btn-link text-white text-decoration-none' }}">
                         Customers
