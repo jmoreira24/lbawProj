@@ -53,4 +53,10 @@ class Customer extends Authenticatable
     {
         return $this->hasMany(Order::class);
     }
+
+    // Get reviews by customer.
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
 }

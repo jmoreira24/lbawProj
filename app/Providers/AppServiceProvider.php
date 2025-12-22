@@ -4,6 +4,9 @@ namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Pagination\Paginator;
+use App\Models\Review;
+use App\Policies\ReviewPolicy;
+use Illuminate\Support\Facades\Gate;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -22,5 +25,8 @@ class AppServiceProvider extends ServiceProvider
     {
         // Use Bootstrap for pagination views
         Paginator::useBootstrap();
+
+        // Register Review policy
+        Gate::policy(Review::class, ReviewPolicy::class);
     }
 }

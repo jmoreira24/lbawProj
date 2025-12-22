@@ -15,14 +15,14 @@ class IsAdmin
     {
         // Check if user is authenticated with admin guard
         if (!Auth::guard('admin')->check()) {
-            return redirect()->route('admin.login.form');
+            return redirect()->route('login');
         }
 
         // Double-check user is in administrator table
         $user = Auth::guard('admin')->user();
         if (!Administrator::find($user->id)) {
             Auth::guard('admin')->logout();
-            return redirect()->route('admin.login.form');
+            return redirect()->route('login');
         }
 
         return $next($request);

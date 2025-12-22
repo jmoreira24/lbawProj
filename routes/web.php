@@ -15,6 +15,7 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\NotificationController;
 
 // Currenty no home page yet, products list page as a subtitute
@@ -43,6 +44,9 @@ Route::controller(ProductController::class)->group(function () {
     
     // View details of a product
     Route::get('/products/{product}', 'displayProduct')->name('products.show')->where('product', '[0-9]+');
+    
+    // Get reviews list for a product (for AJAX reload)
+    Route::get('/products/{product}/reviews-list', 'getReviewsList')->name('products.reviews-list')->where('product', '[0-9]+');
 });
 
 
@@ -125,6 +129,28 @@ Route::post('/customer/{id}/edit', [CustomerController::class, 'updateProfile'])
     ->name('customer.update')
     ->middleware('auth');
 
+// Reviews (US14, US41, US51, US52)
+Route::controller(ReviewController::class)->group(function () {
+    // View reviews for a product (US14)
+    Route::get('/products/{productId}/reviews', 'showProductReviews')->name('reviews.product');
+    
+    // Authenticated user routes
+    Route::middleware('auth')->group(function () {
+        // Create review form (US41)
+        Route::get('/products/{productId}/reviews/create', 'createReview')->name('reviews.create');
+        
+        // Store review (US41)
+        Route::post('/products/{productId}/reviews', 'storeReview')->name('reviews.store');
+        
+        // Edit review (US51)
+        Route::get('/reviews/{reviewId}/edit', 'editReview')->name('reviews.edit');
+        
+        // Update review (US51)
+        Route::put('/reviews/{reviewId}', 'updateReview')->name('reviews.update');
+        
+        // Delete review (US52)
+        Route::delete('/reviews/{reviewId}', 'deleteReview')->name('reviews.delete');
+    });
 //Delete my account
 Route::middleware('auth')->delete('/profile', [CustomerController::class, 'deleteAccount'])
     ->name('customer.delete');

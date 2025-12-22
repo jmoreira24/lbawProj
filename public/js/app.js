@@ -3,6 +3,22 @@ function getCsrfToken() {
   return document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 }
 
+// Function to update cart badge from server and update DOM
+function updateCartBadge() {
+  fetch('/cart/summary', { 
+    headers: { 'Accept': 'application/json' },
+    credentials: 'same-origin'
+  })
+    .then(r => r.json())
+    .then(data => {
+      const badge = document.getElementById('cart-count-badge');
+      if (badge && typeof data.cart_count !== 'undefined') {
+        badge.textContent = data.cart_count;
+      }
+    })
+    .catch(err => console.error('Cart badge update error:', err));
+}
+
 function initCartPage() {
   const csrf = getCsrfToken();
   const badge = document.getElementById('cart-count-badge');
@@ -21,14 +37,9 @@ function initCartPage() {
       const currentQty = parseInt(this.dataset.currentQty);
       const newQty = parseInt(this.value);
       
-      // Calculate effective max: stock - (current quantity - 1)
-      // Subtract 1 because the input itself will be this item's new quantity
-      const effectiveMax = stockMax - currentQty + newQty;
-      const actualMax = stockMax;
-      
       // Enforce stock limit
-      if (newQty > actualMax) {
-        this.value = actualMax;
+      if (newQty > stockMax) {
+        this.value = stockMax;
         return;
       }
       
@@ -43,7 +54,7 @@ function initCartPage() {
         body: new URLSearchParams({ product_id: pid, quantity: qty })
       }).then(r => r.json()).then(data => {
         if (data.success) {
-          if (badge && typeof data.cart_count !== 'undefined') badge.textContent = data.cart_count;
+          updateCartBadge();
           const row = input.closest('tr');
           const lineCell = row.querySelector('.line-total');
           if (lineCell && typeof data.line_total !== 'undefined') lineCell.textContent = '€' + Number(data.line_total).toFixed(2);
@@ -72,7 +83,7 @@ function initCartPage() {
         body: new URLSearchParams({ product_id: pid })
       }).then(r => r.json()).then(data => {
         if (data.success) {
-          if (badge && typeof data.cart_count !== 'undefined') badge.textContent = data.cart_count;
+          updateCartBadge();
           const row = btn.closest('tr');
           if (row) row.remove();
           const footerTotal = document.getElementById('cart-total-amount');
@@ -183,11 +194,13 @@ function initSearchForm() {
     }
   }
 
-  // Search on Enter key only
-  searchInput.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') {
+  // Debounce search to avoid too many requests
+  let searchTimeout;
+  searchInput.addEventListener('input', () => {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => {
       performSearch();
-    }
+    }, 300);
   });
 }
 
@@ -220,7 +233,7 @@ function initProductDetailPage() {
       if (data.success) {
         msgEl.className += ' alert-success';
         msgEl.textContent = data.message || 'Added to cart';
-        if (badge && typeof data.cart_count !== 'undefined') badge.textContent = data.cart_count;
+        updateCartBadge();
       } else {
         msgEl.className += ' alert-danger';
         msgEl.textContent = data.message || 'Could not add to cart';
@@ -279,7 +292,7 @@ function initAdminSearch() {
                 
                 <form action="/admin/customers/${customer.id}/toggle-block" method="POST" class="inline-form toggle-block-form">
                   <input type="hidden" name="_token" value="${csrf}">
-                  <button type="submit" class="btn btn-sm btn-outline-danger toggle-block-btn" data-customer-id="${customer.id}">
+                  <button type="submit" class="btn btn-sm btn-danger toggle-block-btn" data-customer-id="${customer.id}">
                     ${customer.is_blocked ? 'Unblock' : 'Block'}
                   </button>
                 </form>
@@ -313,7 +326,17 @@ function initAdminSearch() {
         .then(r => r.json())
         .then(data => {
           if (data.success) {
-            performSearch();
+            // Find the row for this customer and update it
+            const row = btn.closest('tr');
+            const statusCell = row.querySelector('td:nth-child(5)');
+            
+            if (data.customer.is_blocked) {
+              statusCell.innerHTML = '<span class="badge bg-danger">Blocked</span>';
+              btn.textContent = 'Unblock';
+            } else {
+              statusCell.innerHTML = '<span class="badge bg-success">Active</span>';
+              btn.textContent = 'Block';
+            }
           }
         })
         .catch(console.error);
@@ -343,23 +366,296 @@ function initAdminSearch() {
   attachToggleBlockListeners();
 }
 
+function initReviewForm() {
+  const reviewForm = document.getElementById('reviewFormElement');
+  if (!reviewForm) return; // Not on product page with review form
+
+  const csrf = getCsrfToken();
+  const productId = reviewForm.dataset.productId;
+  const reviewId = reviewForm.dataset.reviewId; // For edit form
+
+  reviewForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const formData = new FormData(reviewForm);
+    const submitBtn = reviewForm.querySelector('button[type="submit"]');
+    const originalBtnText = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting...';
+
+    // Determine if this is a create or update request
+    const isEdit = !!reviewId;
+    const url = isEdit ? `/reviews/${reviewId}` : `/products/${productId}/reviews`;
+    const method = isEdit ? 'PUT' : 'POST';
+
+    const fetchOptions = {
+      method: method,
+      headers: {
+        'X-CSRF-TOKEN': csrf,
+        'Accept': 'application/json',
+      },
+      body: formData
+    };
+
+    // For PUT requests, we need to add the _method field since fetch doesn't support PUT with FormData
+    if (isEdit) {
+      fetchOptions.headers['X-HTTP-Method-Override'] = 'PUT';
+    }
+
+    fetch(url, fetchOptions)
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        if (isEdit) {
+          // For edit: redirect to product page
+          window.location.href = `/products/${reviewForm.action.split('/').pop().split('?')[0].split('#')[0]}`;
+          return;
+        }
+
+        // For create: Reset form and add new review to list
+        reviewForm.reset();
+        
+        // Close the collapse if using Bootstrap collapse
+        const collapseElement = document.getElementById('reviewForm');
+        if (collapseElement) {
+          const bsCollapse = new bootstrap.Collapse(collapseElement, { toggle: true });
+        }
+        
+        // Add new review to the top of reviews list
+        const reviewsList = document.getElementById('reviewsList');
+        if (reviewsList && data.review) {
+          const newReviewHtml = `
+            <div class="card mb-3 p-4 review-item">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                  <h5 class="fw-bold mb-1">${data.review.customer_name || 'Anonymous'}</h5>
+                  <div class="mb-2">
+                    ${'★'.repeat(data.review.rating)}${'☆'.repeat(5 - data.review.rating)}
+                    <span class="text-muted ms-2">(${data.review.rating}/5)</span>
+                  </div>
+                  <small class="text-muted">${new Date(data.review.creation_date).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: '2-digit' })}</small>
+                </div>
+                
+                <div class="btn-group" role="group">
+                  <button class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#editReview${data.review.id}">Edit</button>
+                  <form method="POST" action="/reviews/${data.review.id}" style="display: inline;">
+                    <input type="hidden" name="_token" value="${csrf}">
+                    <input type="hidden" name="_method" value="DELETE">
+                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?')">Delete</button>
+                  </form>
+                </div>
+              </div>
+              
+              <p class="mb-0">${data.review.content}</p>
+
+              <!-- Edit Review Form (Collapsible) -->
+              <div class="collapse mt-3" id="editReview${data.review.id}">
+                <div class="card p-4 bg-light">
+                  <h6 class="fw-bold mb-3">Edit Your Review</h6>
+                  <form class="review-edit-form" method="POST" action="/reviews/${data.review.id}" data-review-id="${data.review.id}">
+                    <input type="hidden" name="_token" value="${csrf}">
+                    <input type="hidden" name="_method" value="PUT">
+
+                    <div class="mb-3">
+                      <label for="rating${data.review.id}" class="form-label">Rating</label>
+                      <select class="form-select" id="rating${data.review.id}" name="rating" required>
+                        <option value="5" ${data.review.rating == 5 ? 'selected' : ''}>★★★★★ Excellent</option>
+                        <option value="4" ${data.review.rating == 4 ? 'selected' : ''}>★★★★☆ Good</option>
+                        <option value="3" ${data.review.rating == 3 ? 'selected' : ''}>★★★☆☆ Average</option>
+                        <option value="2" ${data.review.rating == 2 ? 'selected' : ''}>★★☆☆☆ Poor</option>
+                        <option value="1" ${data.review.rating == 1 ? 'selected' : ''}>★☆☆☆☆ Terrible</option>
+                      </select>
+                    </div>
+
+                    <div class="mb-3">
+                      <label for="content${data.review.id}" class="form-label">Your Review</label>
+                      <textarea 
+                        class="form-control" 
+                        id="content${data.review.id}" 
+                        name="content" 
+                        rows="3" 
+                        required
+                      >${data.review.content}</textarea>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                      <button type="submit" class="btn btn-primary btn-sm">Update Review</button>
+                      <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="collapse" data-bs-target="#editReview${data.review.id}">Cancel</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          `;
+          reviewsList.insertAdjacentHTML('afterbegin', newReviewHtml);
+          
+          // Only reinitialize delete buttons (edit forms use event delegation)
+          initDeleteReviewButtons();
+        }
+
+        // Show success message
+        const msgEl = document.createElement('div');
+        msgEl.className = 'alert alert-success';
+        msgEl.textContent = 'Review submitted successfully!';
+        reviewForm.insertAdjacentElement('beforebegin', msgEl);
+        setTimeout(() => { msgEl.remove(); }, 3000);
+      } else {
+        // Show error message
+        const msgEl = document.createElement('div');
+        msgEl.className = 'alert alert-danger';
+        msgEl.textContent = data.message || 'Could not submit review';
+        reviewForm.insertAdjacentElement('beforebegin', msgEl);
+
+        setTimeout(() => { msgEl.remove(); }, 3000);
+      }
+    })
+    .catch(err => {
+      console.error('Review submission error:', err);
+      const msgEl = document.createElement('div');
+      msgEl.className = 'alert alert-danger';
+      msgEl.textContent = 'Error submitting review';
+      reviewForm.insertAdjacentElement('beforebegin', msgEl);
+      setTimeout(() => { msgEl.remove(); }, 3000);
+    })
+    .finally(() => {
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalBtnText;
+    });
+  });
+}
+
+function initInlineEditForms() {
+  const csrf = getCsrfToken();
+  
+  // Use event delegation on the document to handle dynamically added forms
+  document.addEventListener('submit', function(e) {
+    const form = e.target;
+    if (!form.classList.contains('review-edit-form')) return;
+    
+    e.preventDefault();
+
+    const reviewId = form.dataset.reviewId;
+    const submitBtn = form.querySelector('button[type="submit"]');
+    
+    if (!submitBtn) {
+      console.error('No submit button found!');
+      return;
+    }
+    
+    const originalBtnText = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Updating...';
+
+    const formData = new FormData(form);
+    formData.append('_method', 'PUT');
+
+    fetch(`/reviews/${reviewId}`, {
+      method: 'POST',
+      headers: {
+        'X-CSRF-TOKEN': csrf,
+        'Accept': 'application/json',
+      },
+      body: formData
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        // Reload the reviews section to show updated review with all formatting
+        const productId = window.location.pathname.split('/').pop();
+        fetch(`/products/${productId}/reviews-list`, {
+          headers: { 'Accept': 'application/json' }
+        })
+        .then(r => r.text())
+        .then(html => {
+          const reviewsList = document.getElementById('reviewsList');
+          if (reviewsList) {
+            reviewsList.innerHTML = html;
+            // Reinitialize event handlers for the newly loaded reviews
+            initInlineEditForms();
+            initDeleteReviewButtons();
+          }
+        })
+        .catch(err => console.error('Error reloading reviews:', err));
+      }
+    })
+    .catch(err => {
+      console.error('Review update error:', err);
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalBtnText;
+    })
+    .finally(() => {
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalBtnText;
+    });
+  }, true); // Use capturing phase
+}
+
+function initDeleteReviewButtons() {
+  const csrf = getCsrfToken();
+  
+  // Use event delegation for delete buttons - only catch delete forms (not edit forms)
+  document.addEventListener('submit', function(e) {
+    const form = e.target;
+    
+    // Only handle delete forms (those inside inline forms with delete button, NOT edit forms)
+    if (!form.classList.contains('review-edit-form') && form.closest('.review-item') && form.querySelector('input[name="_method"][value="DELETE"]')) {
+      e.preventDefault();
+
+      const reviewCard = form.closest('.card.mb-3.review-item');
+
+      fetch(form.action, {
+        method: 'DELETE',
+        headers: {
+          'X-CSRF-TOKEN': csrf,
+          'Accept': 'application/json',
+        }
+      })
+      .then(r => r.json())
+      .then(data => {
+        if (data.success && reviewCard) {
+          reviewCard.style.opacity = '0';
+          reviewCard.style.transition = 'opacity 0.3s ease';
+          setTimeout(() => {
+            reviewCard.remove();
+          }, 300);
+        }
+      })
+      .catch(err => {
+        console.error('Review delete error:', err);
+      });
+    }
+  }, true); // Capturing phase
+}
+
 // Run setup when DOM is fully loaded
 document.addEventListener('DOMContentLoaded', () => {
   initSearchForm();
   initCartPage();
   initProductDetailPage();
   initAdminSearch();
+  initReviewForm();
+  initInlineEditForms(); // Sets up event delegation
+  initDeleteReviewButtons();
+  
+  // Update cart badge immediately on page load
+  updateCartBadge();
+  
+  // Refresh cart badge on page show (handles browser back/forward cache)
+  window.addEventListener('pageshow', function (event) {
+    updateCartBadge();
+  });
+
+  // Also update on page visibility change (tab focus)
+  document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) {
+      updateCartBadge();
+    }
+  });
 });
 
-// Refresh cart badge on page show (handles browser back/forward cache)
-// Ensures badge always shows correct count even after browser back button
-window.addEventListener('pageshow', function (event) {
-  fetch('/cart/summary', { headers: { 'Accept': 'application/json' } })
-    .then(r => r.json())
-    .then(data => {
-      const badge = document.getElementById('cart-count-badge');
-      if (badge && typeof data.cart_count !== 'undefined') badge.textContent = data.cart_count;
-    }).catch(() => {});
+// Update cart badge when page becomes visible from cache
+window.addEventListener('pageshow', function(event) {
+  updateCartBadge();
 });
 
 // wishlist toggle ajax
