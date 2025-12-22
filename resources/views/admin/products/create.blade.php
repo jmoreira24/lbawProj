@@ -13,17 +13,17 @@
 
     <div class="card">
         <div class="card-body">
-            <form action="{{ route('admin.products.store') }}" method="POST">
+            <form action="{{ route('admin.products.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
 
                 <div class="row">
                     <div class="col-md-8">
                         <div class="mb-3">
                             <label for="name" class="form-label">Product Name <span class="text-danger">*</span></label>
-                            <input type="text" 
-                                   class="form-control @error('name') is-invalid @enderror" 
-                                   id="name" 
-                                   name="name" 
+                            <input type="text"
+                                   class="form-control @error('name') is-invalid @enderror"
+                                   id="name"
+                                   name="name"
                                    value="{{ old('name') }}"
                                    required>
                             @error('name')
@@ -33,9 +33,9 @@
 
                         <div class="mb-3">
                             <label for="description" class="form-label">Description <span class="text-danger">*</span></label>
-                            <textarea class="form-control @error('description') is-invalid @enderror" 
-                                      id="description" 
-                                      name="description" 
+                            <textarea class="form-control @error('description') is-invalid @enderror"
+                                      id="description"
+                                      name="description"
                                       rows="5"
                                       required>{{ old('description') }}</textarea>
                             @error('description')
@@ -47,10 +47,10 @@
                             <div class="col-md-4">
                                 <div class="mb-3">
                                     <label for="price" class="form-label">Price (€) <span class="text-danger">*</span></label>
-                                    <input type="number" 
-                                           class="form-control @error('price') is-invalid @enderror" 
-                                           id="price" 
-                                           name="price" 
+                                    <input type="number"
+                                           class="form-control @error('price') is-invalid @enderror"
+                                           id="price"
+                                           name="price"
                                            step="0.01"
                                            min="0"
                                            value="{{ old('price') }}"
@@ -64,10 +64,10 @@
                             <div class="col-md-4">
                                 <div class="mb-3">
                                     <label for="stock" class="form-label">Stock <span class="text-danger">*</span></label>
-                                    <input type="number" 
-                                           class="form-control @error('stock') is-invalid @enderror" 
-                                           id="stock" 
-                                           name="stock" 
+                                    <input type="number"
+                                           class="form-control @error('stock') is-invalid @enderror"
+                                           id="stock"
+                                           name="stock"
                                            min="0"
                                            value="{{ old('stock', 0) }}"
                                            required>
@@ -80,13 +80,14 @@
                             <div class="col-md-4">
                                 <div class="mb-3">
                                     <label for="category_id" class="form-label">Category <span class="text-danger">*</span></label>
-                                    <select class="form-select @error('category_id') is-invalid @enderror" 
-                                            id="category_id" 
+                                    <select class="form-select @error('category_id') is-invalid @enderror"
+                                            id="category_id"
                                             name="category_id"
                                             required>
                                         <option value="">Select a category</option>
                                         @foreach($categories as $category)
-                                            <option value="{{ $category->id }}" {{ old('category_id') == $category->id ? 'selected' : '' }}>
+                                            <option value="{{ $category->id }}"
+                                                {{ old('category_id') == $category->id ? 'selected' : '' }}>
                                                 {{ $category->name }}
                                             </option>
                                         @endforeach
@@ -99,17 +100,16 @@
                         </div>
 
                         <div class="mb-3">
-                            <label for="image_url" class="form-label">Image URL</label>
-                            <input type="url" 
-                                   class="form-control @error('image_url') is-invalid @enderror" 
-                                   id="image_url" 
-                                   name="image_url" 
-                                   value="{{ old('image_url') }}"
-                                   placeholder="https://example.com/image.jpg">
-                            @error('image_url')
+                            <label for="image" class="form-label">Product Image</label>
+                            <input type="file"
+                                   class="form-control @error('image') is-invalid @enderror"
+                                   id="image"
+                                   name="image"
+                                   accept="image/*">
+                            @error('image')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
-                            <small class="text-muted">Optional: Enter the full URL of the product image</small>
+                            <small class="text-muted">Upload an image file (jpg, png, webp)</small>
                         </div>
                     </div>
 
@@ -117,9 +117,15 @@
                         <div class="card bg-light">
                             <div class="card-body">
                                 <h6 class="card-title">Image Preview</h6>
-                                <div id="imagePreview" class="text-center">
-                                    <img id="previewImg" src="" alt="Preview" style="max-width: 100%; display: none;" class="img-thumbnail">
-                                    <p class="text-muted mt-3" id="noImageText">No image URL provided</p>
+                                <div class="text-center">
+                                    <img id="previewImg"
+                                         src=""
+                                         alt="Preview"
+                                         class="img-thumbnail"
+                                         style="max-width: 100%; display: none;">
+                                    <p id="noImageText" class="text-muted mt-3">
+                                        No image selected
+                                    </p>
                                 </div>
                             </div>
                         </div>
@@ -137,37 +143,28 @@
 
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const imageUrlInput = document.getElementById('image_url');
+document.addEventListener('DOMContentLoaded', function () {
+    const imageInput = document.getElementById('image');
     const previewImg = document.getElementById('previewImg');
     const noImageText = document.getElementById('noImageText');
 
-    if (imageUrlInput) {
-        imageUrlInput.addEventListener('input', function() {
-            const url = this.value.trim();
-            
-            if (url) {
-                previewImg.src = url;
-                previewImg.style.display = 'block';
-                noImageText.style.display = 'none';
-                
-                previewImg.onerror = function() {
-                    previewImg.style.display = 'none';
-                    noImageText.textContent = 'Invalid image URL';
-                    noImageText.style.display = 'block';
-                };
-            } else {
-                previewImg.style.display = 'none';
-                noImageText.textContent = 'No image URL provided';
-                noImageText.style.display = 'block';
-            }
-        });
+    imageInput.addEventListener('change', function () {
+        const file = this.files[0];
 
-        // Trigger on page load if there's a value
-        if (imageUrlInput.value) {
-            imageUrlInput.dispatchEvent(new Event('input'));
+        if (!file) {
+            previewImg.style.display = 'none';
+            noImageText.style.display = 'block';
+            return;
         }
-    }
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            previewImg.src = e.target.result;
+            previewImg.style.display = 'block';
+            noImageText.style.display = 'none';
+        };
+        reader.readAsDataURL(file);
+    });
 });
 </script>
 @endpush
