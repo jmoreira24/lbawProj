@@ -13,6 +13,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\NotificationController;
 
 // Currenty no home page yet, products list page as a subtitute
 Route::redirect('/', '/products');
@@ -136,6 +137,15 @@ Route::controller(ReviewController::class)->group(function () {
         // Delete review (US52)
         Route::delete('/reviews/{reviewId}', 'deleteReview')->name('reviews.delete');
     });
+});
+
+// Notifications (US312, US313, US314)
+Route::middleware('auth')->prefix('notifications')->name('notifications.')->group(function () {
+    Route::get('/', [NotificationController::class, 'index'])->name('index');
+    Route::post('/{id}/read', [NotificationController::class, 'markAsRead'])->name('read');
+    Route::post('/read-all', [NotificationController::class, 'markAllAsRead'])->name('readAll');
+    Route::get('/unread-count', [NotificationController::class, 'getUnreadCount'])->name('unreadCount');
+    Route::get('/recent', [NotificationController::class, 'getRecent'])->name('recent');
 });
 
 // Admin Routes (protected by IsAdmin middleware)
