@@ -17,6 +17,7 @@ use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\UserManagementController;
 
 // Currenty no home page yet, products list page as a subtitute
 Route::redirect('/', '/products');
@@ -205,6 +206,7 @@ Route::middleware('isAdmin')->prefix('admin')->name('admin.')->group(function ()
         Route::get('/customers/{id}/edit', 'editCustomer')->name('customers.edit');
         Route::put('/customers/{id}', 'updateCustomer')->name('customers.update');
         Route::post('/customers/{id}/toggle-block', 'toggleBlock')->name('customers.toggleBlock');
+        Route::delete('/customers/{id}', 'destroyCustomer')->name('customers.destroy');
     });
     
     // Product Management

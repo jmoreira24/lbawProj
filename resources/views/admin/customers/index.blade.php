@@ -90,6 +90,20 @@
                                                         </button>
                                                     </form>
                                                 </li>
+
+                                                <li>
+                                                    <form action="{{ route('admin.customers.destroy', $customer->id) }}"
+                                                        method="POST"
+                                                        class="dropdown-item p-0 m-0 js-delete-customer-form"
+                                                        data-customer-id="{{ $customer->id }}">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="btn btn-link dropdown-item text-danger">
+                                                            <i class="bi bi-trash me-2"></i> Delete
+                                                        </button>
+                                                    </form>
+                                                </li>
+
                                             </ul>
                                         </div>
                                     </div>
@@ -123,47 +137,40 @@
 
 @push('scripts')
 <script>
+<script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Handle toggle block forms
-    document.querySelectorAll('.dropdown-menu form').forEach(form => {
+
+    // Handle toggle block forms (AJAX)
+    document.querySelectorAll('.js-toggle-block-form').forEach(form => {
         form.addEventListener('submit', function(e) {
             e.preventDefault();
-            
+
             const formData = new FormData(this);
             const url = this.action;
             const row = this.closest('tr');
-            const customerId = this.querySelector('[data-customer-id]')?.dataset.customerId || 
-                             url.match(/\/(\d+)\/toggle-block/)?.[1];
-            
+
             fetch(url, {
                 method: 'POST',
                 body: formData,
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
             })
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    // Update status badge
                     const statusCell = row.querySelector('td:nth-child(5)');
-                    if (data.customer.is_blocked) {
-                        statusCell.innerHTML = '<span class="badge bg-danger">Blocked</span>';
-                    } else {
-                        statusCell.innerHTML = '<span class="badge bg-success">Active</span>';
-                    }
-                    
-                    // Update button text and icon
+                    statusCell.innerHTML = data.customer.is_blocked
+                        ? '<span class="badge bg-danger">Blocked</span>'
+                        : '<span class="badge bg-success">Active</span>';
+
                     const button = this.querySelector('button[type="submit"]');
                     const icon = button.querySelector('i');
                     const text = data.customer.is_blocked ? 'Unblock' : 'Block';
                     const iconClass = data.customer.is_blocked ? 'bi-unlock' : 'bi-lock';
-                    
+
                     icon.className = `bi ${iconClass} me-2`;
                     button.childNodes[button.childNodes.length - 1].textContent = ` ${text}`;
-                    
-                    // Show success message
-                    const container = document.querySelector('.admin-container');
+
+                    const container = document.querySelector('.container-fluid');
                     const alert = document.createElement('div');
                     alert.className = 'alert alert-success alert-dismissible fade show';
                     alert.innerHTML = `
@@ -171,11 +178,8 @@ document.addEventListener('DOMContentLoaded', function() {
                         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                     `;
                     container.insertBefore(alert, container.firstChild);
-                    
-                    // Auto dismiss after 3 seconds
-                    setTimeout(() => {
-                        alert.remove();
-                    }, 3000);
+
+                    setTimeout(() => alert.remove(), 3000);
                 }
             })
             .catch(error => {
@@ -184,6 +188,53 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         });
     });
+
+    // Handle delete customer forms (AJAX)
+    document.querySelectorAll('.js-delete-customer-form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            if (!confirm('Are you sure you want to delete this customer account?')) return;
+
+            const url = this.action;
+            const row = this.closest('tr');
+            const formData = new FormData(this);
+
+            fetch(url, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                }
+            })
+            .then(async response => {
+                const data = await response.json().catch(() => null);
+                if (!response.ok) throw new Error(data?.message || 'Could not delete customer.');
+                return data;
+            })
+            .then(data => {
+                if (data.success) {
+                    row.remove();
+
+                    const container = document.querySelector('.container-fluid');
+                    const alert = document.createElement('div');
+                    alert.className = 'alert alert-success alert-dismissible fade show';
+                    alert.innerHTML = `
+                        ${data.message}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    `;
+                    container.insertBefore(alert, container.firstChild);
+
+                    setTimeout(() => alert.remove(), 3000);
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert(err.message || 'An error occurred while deleting the customer.');
+            });
+        });
+    });
+
 });
 </script>
-@endpush

@@ -118,6 +118,24 @@ class AdminController extends Controller
         return redirect()->route('admin.customers.index')->with('success', 'Customer updated successfully.');
     }
 
+    public function destroyCustomer($id)
+    {
+        $customer = Customer::findOrFail($id);
+
+        $customer->delete();
+
+        if ($request->wantsJson() || $request->ajax()) {
+        return response()->json([
+            'success' => true,
+            'message' => 'Customer account deleted successfully.',
+            'customer_id' => $id,
+        ]);
+        }
+        return redirect()->route('admin.customers.index')->with('success', 'Customer deleted successfully.');
+
+    
+    }
+
     public function toggleBlock($id)
     {
         $customer = Customer::findOrFail($id);
