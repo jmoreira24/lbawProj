@@ -83,11 +83,13 @@
                                 <td class="text-center">{{ $product->creation_date->format('d M Y') }}</td>
                                 <td class="text-center">
                                     <div class="btn-group" role="group">
-                                        <a href="{{ route('admin.products.edit', $product->id) }}" class="btn btn-sm btn-primary">Edit</a>
+                                        <a href="{{ route('admin.products.edit', $product->id) }}" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </a>
                                         <button type="button" class="btn btn-sm btn-danger delete-product-btn" 
                                                 data-product-id="{{ $product->id }}"
                                                 data-product-name="{{ $product->name }}">
-                                            Delete
+                                            <i class="bi bi-trash"></i> Delete
                                         </button>
                                     </div>
                                 </td>
