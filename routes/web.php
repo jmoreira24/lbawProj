@@ -151,6 +151,8 @@ Route::controller(ReviewController::class)->group(function () {
         // Delete review (US52)
         Route::delete('/reviews/{reviewId}', 'deleteReview')->name('reviews.delete');
     });
+});
+
 //Delete my account
 Route::middleware('auth')->delete('/profile', [CustomerController::class, 'deleteAccount'])
     ->name('customer.delete');
