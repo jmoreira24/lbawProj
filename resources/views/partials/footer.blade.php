@@ -1,51 +1,43 @@
-<footer class="bg-dark text-white mt-5">
-    <div class="container py-4">
-        <div class="row">
-            <div class="col-md-6">
-                <h5 class="mb-3">TechFlow</h5>
-            </div>
+<footer class="bg-dark text-white mt-5 footer-organized">
+    <div class="container py-5">
+        <div class="row g-4 align-items-start">
+            <div class="col-md-5">
+                <h5 class="mb-2">TechFlow</h5>
             
-            <div class="col-md-3">
-                <ul class="list-unstyled">
+            </div>
+
+            <div class="col-6 col-md-2">
+                <h6 class="text-uppercase text-white-50 mb-2">Company</h6>
+                <ul class="list-unstyled mb-0">
                     <li><a href="{{ route('about') }}" class="text-white text-decoration-none">About Us</a></li>
-                </ul>
-            </div>
-            
-            <div class="col-md-3">
-                <ul class="list-unstyled">
-                    <li>
-                        <a href="{{ route('contact') }}" class="text-white text-decoration-none">
-                            Contact Us
-                        </a>
-                    </li>
+                    <li><a href="{{ route('features') }}" class="text-white text-decoration-none">Main Features</a></li>
                 </ul>
             </div>
 
-            </div class="col-md-3">
-                <ul class="list-unstyled">
-                    <li>
-                        <a href="{{ route('features') }}" class="text-white text-decoration-none">
-                            Main Features
-                        </a>
-                    </li>
+            <div class="col-6 col-md-2">
+                <h6 class="text-uppercase text-white-50 mb-2">Support</h6>
+                <ul class="list-unstyled mb-0">
+                    <li><a href="{{ route('contact') }}" class="text-white text-decoration-none">Contact Us</a></li>
                 </ul>
             </div>
-        <hr class="bg-secondary my-3">
-        
+        </div>
+
+        <hr class="border-secondary my-4">
+
         <div class="row">
-            <div class="col-12 text-center">
-                <p class="text-white mb-0">&copy; {{ date('Y') }} TechFlow. All rights reserved.</p>
+            <div class="col-12 text-center text-white-50">
+                &copy; {{ date('Y') }} TechFlow. All rights reserved.
             </div>
         </div>
     </div>
 </footer>
 
 <style>
-footer {
+footer.footer-organized {
     margin-top: auto;
 }
 
-footer a:hover {
+footer.footer-organized a:hover {
     text-decoration: underline !important;
 }
 </style>
