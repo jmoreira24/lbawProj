@@ -173,4 +173,20 @@ Route::middleware('isAdmin')->prefix('admin')->name('admin.')->group(function ()
         Route::put('/{id}', 'updateProduct')->name('update');
         Route::delete('/{id}', 'destroyProduct')->name('destroy');
     });
+    
+    // Category Management
+    Route::controller(AdminController::class)->prefix('categories')->name('categories.')->group(function () {
+        Route::get('/', 'listCategories')->name('index');
+        Route::get('/create', 'createCategory')->name('create');
+        Route::post('/', 'storeCategory')->name('store');
+        Route::get('/{id}/edit', 'editCategory')->name('edit');
+        Route::put('/{id}', 'updateCategory')->name('update');
+        Route::delete('/{id}', 'destroyCategory')->name('destroy');
+    });
+
+    // Order Management
+    Route::controller(AdminController::class)->prefix('orders')->name('orders.')->group(function () {
+        Route::get('/', 'listOrders')->name('index');
+        Route::post('/{id}/status', 'updateOrderStatus')->name('updateStatus');
+    });
 });
