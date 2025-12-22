@@ -1,7 +1,41 @@
+html, body {
+    height: 100%;
+}
+
 body {
     background-color: #efefef;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
 }
 
 main > header {
     background-color: #0d6efd;
+}
+
+#content {
+    flex: 1;
+}
+
+/* Create Customers */
+.create-btn-align {
+    margin-right: 2.5em;
+}
+
+.empty-profile-picture {
+    width: 150px;
+    height: 150px;
+}
+
+.cart-image-cell img {
+    max-width: 120px;
+}
+
+.cart-qty-input {
+    width: 80px;
 }

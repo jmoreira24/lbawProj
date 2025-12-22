@@ -55,6 +55,7 @@ class CheckoutController extends Controller
         }
 
         DB::transaction(function () use ($customer, $cartItems) {
+        DB::transaction(function () use ($customer, $cartItems) {
             $order = Order::create([
                 'customer_id' => $customer->id,
                 'total' => $cartItems->sum(fn($item) => $item->quantity * $item->price),
@@ -67,6 +68,7 @@ class CheckoutController extends Controller
                     'product_id' => $item->product_id,
                     'quantity' => $item->quantity,
                     'unit_price' => $item->price,
+                    'unit_price' => $item->price,
                 ]);
             }
 
@@ -76,6 +78,8 @@ class CheckoutController extends Controller
                 \DB::table('shopping_cart_item')->where('shopping_cart_id', $shoppingCart->id)->delete();
             }
         });
+
+        return redirect()->route('orders.index')->with('success', 'Order placed successfully!');
 
         return redirect()->route('orders.index')->with('success', 'Order placed successfully!');
     }

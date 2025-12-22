@@ -3,7 +3,6 @@
 @section('title', $product->name)
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/products.css') }}">
     <link rel="stylesheet" href="{{ asset('css/product-detail.css') }}">
 @endpush
 
@@ -39,21 +38,88 @@
                             </form>
 
                             {{-- Add / Remove from Wishlist --}}
-                            <button class="btn {{ \App\Http\Controllers\WishlistController::isInWishlist($product->id) ? 'btn-danger' : 'btn-outline-primary' }} wishlist-btn"
+                            <button class="btn {{ \App\Http\Controllers\WishlistController::isInWishlist($product->id) ? 'btn-danger' : 'btn-primary' }} wishlist-btn"
                                     data-product-id="{{ $product->id }}"
                                     data-in-wishlist="{{ \App\Http\Controllers\WishlistController::isInWishlist($product->id) ? 1 : 0 }}">
                                 {{ \App\Http\Controllers\WishlistController::isInWishlist($product->id) ? 'Remove from Wishlist' : 'Add to Wishlist' }}
                             </button>
 
-
-                            {{-- Back to products --}}
-                            <a href="{{ route('products.index') }}" class="btn btn-link">Back to products</a>
-
                         </div>
-
+                            {{-- Back to products --}}
+                            <a href="{{ route('products.index') }}" class="btn btn-link my-2">Back to products</a>
                     </div>
                 </div>
             </div>
+
+</div>
+
+<!-- Reviews Section -->
+<div class="container my-5">
+    <div class="col-md-10 mx-auto">
+        <h3 class="fw-bold mb-4">Customer Reviews</h3>
+
+        @auth
+            <div class="card mb-4 p-4 bg-light">
+                <button class="btn btn-primary" data-bs-toggle="collapse" data-bs-target="#reviewForm">Write a Review</button>
+            </div>
+
+            <!-- Review Form (Collapsible) -->
+            <div class="collapse mb-4" id="reviewForm">
+                <div class="card p-4">
+                    <h5 class="fw-bold mb-3">Write Your Review</h5>
+                    <form id="reviewFormElement" method="POST" action="{{ route('reviews.store', $product->id) }}" data-product-id="{{ $product->id }}">
+                        @csrf
+
+                        <div class="mb-3">
+                            <label for="rating" class="form-label">Rating</label>
+                            <select class="form-select @error('rating') is-invalid @enderror" id="rating" name="rating" required>
+                                <option value="">Select a rating...</option>
+                                <option value="5" {{ old('rating') == 5 ? 'selected' : '' }}>★★★★★ Excellent</option>
+                                <option value="4" {{ old('rating') == 4 ? 'selected' : '' }}>★★★★☆ Good</option>
+                                <option value="3" {{ old('rating') == 3 ? 'selected' : '' }}>★★★☆☆ Average</option>
+                                <option value="2" {{ old('rating') == 2 ? 'selected' : '' }}>★★☆☆☆ Poor</option>
+                                <option value="1" {{ old('rating') == 1 ? 'selected' : '' }}>★☆☆☆☆ Terrible</option>
+                            </select>
+                            @error('rating')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="content" class="form-label">Your Review</label>
+                            <textarea 
+                                class="form-control @error('content') is-invalid @enderror" 
+                                id="content" 
+                                name="content" 
+                                rows="5" 
+                                placeholder="Share your thoughts about this product..."
+                                required
+                            >{{ old('content') }}</textarea>
+                            @error('content')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">Submit Review</button>
+                            <button type="button" class="btn btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#reviewForm">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        @else
+            <div class="alert alert-info mb-4">
+                <a href="{{ route('login') }}">Login</a> to write a review for this product.
+            </div>
+        @endauth
+
+        <div id="reviewsList">
+            @include('partials.reviews-list')
+        </div>
+
+        <!-- Pagination -->
+        <div class="mt-4">
+            {{ $product->reviews()->orderBy('creation_date', 'desc')->paginate(5)->links() }}
         </div>
     </div>
 </div>

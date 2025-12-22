@@ -7,14 +7,12 @@
 
         <title>@yield('title', 'Admin - ' . config('app.name', 'Laravel'))</title>
 
-        <!-- Styles: Bootstrap + app CSS -->
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
         <link rel="stylesheet" href="{{ asset('css/app.css') }}">
         <link rel="stylesheet" href="{{ asset('css/header.css') }}">
         <link rel="stylesheet" href="{{ asset('css/inline-styles.css') }}">
         @stack('styles')
 
-        <!-- Scripts -->
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" defer></script>
         <script src="{{ asset('js/app.js') }}" defer></script>
         @stack('scripts')
@@ -54,23 +52,7 @@
                     @endauth
                 </div>
             </header>
-
-            <!-- Alerts and Content -->
-            <section id="content" class="container-fluid py-4">
-                @if(session('success'))
-                    <div class="alert alert-success alert-dismissible fade show" role="alert">
-                        {{ session('success') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                @endif
-
-                @if(session('error'))
-                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                        {{ session('error') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                @endif
-
+            <section id="content" class="container py-4">
                 @yield('content')
             </section>
         </main>

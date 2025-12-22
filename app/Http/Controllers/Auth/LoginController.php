@@ -33,6 +33,16 @@ class LoginController extends Controller
 
         // Try as customer
         if (Auth::attempt($credentials, $request->filled('remember'))) {
+            $user = Auth::user();
+            
+            // Check if customer is blocked
+            if ($user->is_blocked) {
+                Auth::logout();
+                return back()->withErrors([
+                    'email' => 'Your account has been blocked. Please contact support.',
+                ])->onlyInput('email');
+            }
+            
             return redirect()->intended(route('products.index'));
         }
  

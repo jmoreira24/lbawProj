@@ -44,6 +44,14 @@ class ProductController extends Controller
         ]);
     }
 
+    public function getReviewsList(Product $product)
+    {
+        $product->load('reviews.customer');
+        return view('partials.reviews-list', [
+            'product' => $product
+        ])->render();
+    }
+
     public function keyword(Request $request)
     {
         $search = $request->input('q');

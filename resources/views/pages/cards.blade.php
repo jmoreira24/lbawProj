@@ -2,7 +2,7 @@
 
 @section('content')
 
-{{-- Keyword Search / Filter (US17) --}}
+{{-- Keyword Search / Filter --}}
 <form action="{{ route('cards.filter') }}" method="GET" class="cards-search-form">
     <input type="text" name="q" placeholder="Filter cards by name...">
     <button type="submit">Filter</button>
