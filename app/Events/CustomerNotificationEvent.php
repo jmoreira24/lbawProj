@@ -2,7 +2,7 @@
 
 namespace App\Events;
 
-use Illuminate\Broadcasting\Channel;
+use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
@@ -17,9 +17,7 @@ class CustomerNotificationEvent implements ShouldBroadcast
     public $type;
     public $customerId;
 
-    /**
-     * Create a new event instance.
-     */
+    // Create a new event instance
     public function __construct(int $customerId, int $notificationId, string $message, string $type)
     {
         $this->customerId = $customerId;
@@ -28,30 +26,21 @@ class CustomerNotificationEvent implements ShouldBroadcast
         $this->type = $type;
     }
 
-    /**
-     * Get the channels the event should broadcast on.
-     *
-     * @return array<int, \Illuminate\Broadcasting\Channel>
-     */
+    // Channels the event should broadcast on
     public function broadcastOn(): array
     {
-        // Private channel for each customer
         return [
-            new Channel('customer.' . $this->customerId),
+            new PrivateChannel('customer.' . $this->customerId),
         ];
     }
 
-    /**
-     * The event's broadcast name.
-     */
+    // Event's broadcast name
     public function broadcastAs(): string
     {
         return 'notification.new';
     }
 
-    /**
-     * Get the data to broadcast.
-     */
+    // Data to broadcast with the event
     public function broadcastWith(): array
     {
         return [
