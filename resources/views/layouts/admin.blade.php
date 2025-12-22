@@ -27,6 +27,7 @@
                     @php
                         $isCustomersPage = request()->routeIs('admin.customers.*') || str_contains(request()->path(), 'admin/customers');
                         $isProductsPage = request()->routeIs('admin.products.*') || str_contains(request()->path(), 'admin/products');
+                        $isOrdersPage = request()->routeIs('admin.orders.*') || str_contains(request()->path(), 'admin/orders');
                     @endphp
                     <a href="{{ route('admin.customers.index') }}" 
                        class="btn btn-sm {{ $isCustomersPage ? 'btn-outline-light' : 'btn-link text-white text-decoration-none' }}">
@@ -35,6 +36,10 @@
                     <a href="{{ route('admin.products.index') }}" 
                        class="btn btn-sm {{ $isProductsPage ? 'btn-outline-light' : 'btn-link text-white text-decoration-none' }}">
                         Products
+                    </a>
+                    <a href="{{ route('admin.orders.index') }}" 
+                       class="btn btn-sm {{ $isOrdersPage ? 'btn-outline-light' : 'btn-link text-white text-decoration-none' }}">
+                        Orders
                     </a>
                 </nav>
 
@@ -51,5 +56,17 @@
                 @yield('content')
             </section>
         </main>
+        <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const alert = document.querySelector('.alert.alert-success');
+            if (!alert) {
+                return;
+            }
+
+            setTimeout(() => {
+                alert.remove();
+            }, 2000);
+        });
+        </script>
     </body>
 </html>

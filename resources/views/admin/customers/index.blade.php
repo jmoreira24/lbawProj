@@ -30,48 +30,75 @@
         </div>
 
         @if($customers->count() > 0)
-            <table class="table mb-0">
-                <tbody id="customersTableBody">
-                    @foreach($customers as $customer)
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
                         <tr>
-                            <td class="text-center">#{{ $customer->id }}</td>
-                            <td class="text-center">{{ $customer->name }}</td>
-                            <td class="text-center">{{ $customer->email }}</td>
-                            <td class="text-center">{{ $customer->registration_date->format('d M Y') }}</td>
-
-                            <td class="text-center">
-                                @if($customer->is_blocked)
-                                    <span class="badge bg-danger">Blocked</span>
-                                @else
-                                    <span class="badge bg-success">Active</span>
-                                @endif
-                            </td>
-
-                            <td class="text-center">
-                                <div class="action-buttons-group">
-                                    <a href="{{ route('admin.customers.show', $customer->id) }}" class="btn btn-sm btn-primary">View</a>
-                                    <a href="{{ route('admin.customers.edit', $customer->id) }}" class="btn btn-sm btn-primary">Edit</a>
-
-                                    <form 
-                                        action="{{ route('admin.customers.toggleBlock', $customer->id) }}" 
-                                        method="POST" 
-                                        class="inline-form toggle-block-form"
-                                    >
-                                        @csrf
-                                        <button 
-                                            type="submit" 
-                                            class="btn btn-sm btn-danger toggle-block-btn" 
-                                            data-customer-id="{{ $customer->id }}"
-                                        >
-                                            {{ $customer->is_blocked ? 'Unblock' : 'Block' }}
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
+                            <th class="text-center">ID</th>
+                            <th class="text-center">Name</th>
+                            <th class="text-center">Email</th>
+                            <th class="text-center">Registration Date</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-center">Actions</th>
                         </tr>
-                    @endforeach
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody id="customersTableBody">
+                        @foreach($customers as $customer)
+                            <tr>
+                                <td class="text-center">#{{ $customer->id }}</td>
+                                <td class="text-center">{{ $customer->name }}</td>
+                                <td class="text-center">{{ $customer->email }}</td>
+                                <td class="text-center">{{ $customer->registration_date->format('d M Y') }}</td>
+                                <td class="text-center">
+                                    @if($customer->is_blocked)
+                                        <span class="badge bg-danger">Blocked</span>
+                                    @else
+                                        <span class="badge bg-success">Active</span>
+                                    @endif
+                                </td>
+                                <td class="text-center">
+                                    <div class="d-inline-flex align-items-center gap-2">
+                                        <a href="{{ route('admin.customers.show', $customer->id) }}"
+                                           class="btn btn-sm btn-primary">
+                                            <i class="bi bi-eye"></i> View
+                                        </a>
+
+                                        <div class="dropdown">
+                                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                                                    type="button"
+                                                    data-bs-toggle="dropdown"
+                                                    aria-expanded="false">
+                                                <i class="bi bi-three-dots-vertical"></i>
+                                            </button>
+
+                                            <ul class="dropdown-menu dropdown-menu-end">
+                                                <li>
+                                                    <a class="dropdown-item"
+                                                       href="{{ route('admin.customers.edit', $customer->id) }}">
+                                                        <i class="bi bi-pencil me-2"></i> Edit
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <form action="{{ route('admin.customers.toggleBlock', $customer->id) }}"
+                                                          method="POST"
+                                                          class="dropdown-item p-0 m-0">
+                                                        @csrf
+                                                        <button type="submit"
+                                                                class="btn btn-link dropdown-item text-danger">
+                                                            <i class="bi bi-{{ $customer->is_blocked ? 'unlock' : 'lock' }} me-2"></i>
+                                                            {{ $customer->is_blocked ? 'Unblock' : 'Block' }}
+                                                        </button>
+                                                    </form>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
 
             <div class="card-footer d-flex justify-content-between align-items-center">
                 <nav aria-label="Page navigation" class="mt-3">
@@ -93,3 +120,70 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle toggle block forms
+    document.querySelectorAll('.dropdown-menu form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const url = this.action;
+            const row = this.closest('tr');
+            const customerId = this.querySelector('[data-customer-id]')?.dataset.customerId || 
+                             url.match(/\/(\d+)\/toggle-block/)?.[1];
+            
+            fetch(url, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update status badge
+                    const statusCell = row.querySelector('td:nth-child(5)');
+                    if (data.customer.is_blocked) {
+                        statusCell.innerHTML = '<span class="badge bg-danger">Blocked</span>';
+                    } else {
+                        statusCell.innerHTML = '<span class="badge bg-success">Active</span>';
+                    }
+                    
+                    // Update button text and icon
+                    const button = this.querySelector('button[type="submit"]');
+                    const icon = button.querySelector('i');
+                    const text = data.customer.is_blocked ? 'Unblock' : 'Block';
+                    const iconClass = data.customer.is_blocked ? 'bi-unlock' : 'bi-lock';
+                    
+                    icon.className = `bi ${iconClass} me-2`;
+                    button.childNodes[button.childNodes.length - 1].textContent = ` ${text}`;
+                    
+                    // Show success message
+                    const container = document.querySelector('.admin-container');
+                    const alert = document.createElement('div');
+                    alert.className = 'alert alert-success alert-dismissible fade show';
+                    alert.innerHTML = `
+                        ${data.message}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    `;
+                    container.insertBefore(alert, container.firstChild);
+                    
+                    // Auto dismiss after 3 seconds
+                    setTimeout(() => {
+                        alert.remove();
+                    }, 3000);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while updating the customer status.');
+            });
+        });
+    });
+});
+</script>
+@endpush

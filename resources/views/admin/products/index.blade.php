@@ -6,17 +6,15 @@
 <div class="container-fluid admin-container">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="fw-bold mb-0">Product Management</h2>
-        <a href="{{ route('admin.products.create') }}" class="btn btn-success">
-            <i class="bi bi-plus-circle me-1"></i> Add New Product
-        </a>
-    </div>
-
-    @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <div class="d-flex gap-2">
+            <a href="{{ route('admin.categories.create') }}" class="btn btn-secondary">
+                <i class="bi bi-tags me-1"></i> Add New Category
+            </a>
+            <a href="{{ route('admin.products.create') }}" class="btn btn-success">
+                <i class="bi bi-plus-circle me-1"></i> Add New Product
+            </a>
         </div>
-    @endif
+    </div>
 
     <!-- Search and Filter Form -->
     <div class="card">
@@ -76,18 +74,18 @@
                                 <td>{{ $product->category ? $product->category->name : 'N/A' }}</td>
                                 <td class="text-center">€{{ number_format($product->price, 2) }}</td>
                                 <td class="text-center">
-                                    <span class="badge {{ $product->stock > 10 ? 'bg-success' : ($product->stock > 0 ? 'bg-warning' : 'bg-danger') }}">
-                                        {{ $product->stock }}
-                                    </span>
+                                    {{ $product->stock }}
                                 </td>
                                 <td class="text-center">{{ $product->creation_date->format('d M Y') }}</td>
                                 <td class="text-center">
                                     <div class="btn-group" role="group">
-                                        <a href="{{ route('admin.products.edit', $product->id) }}" class="btn btn-sm btn-primary">Edit</a>
+                                        <a href="{{ route('admin.products.edit', $product->id) }}" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </a>
                                         <button type="button" class="btn btn-sm btn-danger delete-product-btn" 
                                                 data-product-id="{{ $product->id }}"
                                                 data-product-name="{{ $product->name }}">
-                                            Delete
+                                            <i class="bi bi-trash"></i> Delete
                                         </button>
                                     </div>
                                 </td>
