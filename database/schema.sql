@@ -1,5 +1,3 @@
-CREATE SCHEMA IF NOT EXISTS thingy;
-
 DROP TRIGGER IF EXISTS recalc_total_on_item_change ON order_item;
 DROP TRIGGER IF EXISTS update_order_total ON "order";
 DROP TRIGGER IF EXISTS check_cart_quantity ON shopping_cart_item;
@@ -34,6 +32,7 @@ DROP TABLE IF EXISTS wishlist_item CASCADE;
 DROP TABLE IF EXISTS wishlist CASCADE;
 DROP TABLE IF EXISTS product CASCADE;
 DROP TABLE IF EXISTS category CASCADE;
+DROP TABLE IF EXISTS password_reset_tokens CASCADE;
 DROP TABLE IF EXISTS customer CASCADE;
 DROP TABLE IF EXISTS administrator CASCADE;
 
@@ -88,6 +87,12 @@ CREATE TABLE customer (
     image_url TEXT,
     registration_date DATE NOT NULL DEFAULT CURRENT_DATE,
     is_blocked BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+CREATE TABLE password_reset_tokens (
+    email TEXT PRIMARY KEY,
+    token TEXT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE category (

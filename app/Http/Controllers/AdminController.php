@@ -4,10 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Customer;
 use App\Models\Administrator;
+use App\Models\Product;
+use App\Models\Category;
+use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
+use Illuminate\Database\QueryException;
 
 class AdminController extends Controller
 {
@@ -127,6 +131,248 @@ class AdminController extends Controller
                 'customer' => $customer,
                 'message' => "Customer has been {$status}."
             ]);
+    }
+
+    // ============================================
+    // Product Management Methods
+    // ============================================
+
+    public function listProducts(Request $request)
+    {
+        $query = Product::with('category');
+
+        // Apply search filter if provided
+        if ($request->has('search') && $request->search != '') {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'ILIKE', "%{$search}%")
+                  ->orWhere('description', 'ILIKE', "%{$search}%")
+                  ->orWhere('id', 'ILIKE', "%{$search}%");
+            });
+        }
+
+        // Apply category filter if provided
+        if ($request->filled('category')) {
+            $query->where('category_id', $request->category);
+        }
+
+        // Newest products first
+        $products = $query->orderBy('creation_date', 'desc')->paginate(15);
+        $categories = Category::all();
+
+        // Return JSON for AJAX requests
+        if ($request->wantsJson()) {
+            return response()->json([
+                'products' => $products->items(),
+                'pagination' => [
+                    'current_page' => $products->currentPage(),
+                    'last_page' => $products->lastPage(),
+                    'total' => $products->total(),
+                ]
+            ]);
+        }
+
+        return view('admin.products.index', compact('products', 'categories'));
+    }
+
+    public function createProduct()
+    {
+        $categories = Category::all();
+        return view('admin.products.create', compact('categories'));
+    }
+
+    public function storeProduct(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'required|string',
+            'price' => 'required|numeric|min:0',
+            'stock' => 'required|integer|min:0',
+            'category_id' => 'required|exists:category,id',
+            'image_url' => 'nullable|url|max:500',
+        ]);
+
+        $validated['creation_date'] = now()->toDateString();
+
+        Product::create($validated);
+
+        return redirect()->route('admin.products.index')->with('success', 'Product created successfully.');
+    }
+
+    public function editProduct($id)
+    {
+        $product = Product::findOrFail($id);
+        $categories = Category::all();
+        return view('admin.products.edit', compact('product', 'categories'));
+    }
+
+    public function updateProduct(Request $request, $id)
+    {
+        $product = Product::findOrFail($id);
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'required|string',
+            'price' => 'required|numeric|min:0',
+            'stock' => 'required|integer|min:0',
+            'category_id' => 'required|exists:category,id',
+            'image_url' => 'nullable|url|max:500',
+        ]);
+
+        $product->update($validated);
+
+        return redirect()->route('admin.products.index')->with('success', 'Product updated successfully.');
+    }
+
+    public function destroyProduct($id)
+    {
+        $product = Product::findOrFail($id);
+        $product->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Product deleted successfully.'
+        ]);
+    }
+
+    // ============================================
+    //   Funções para gestão das categorias us66        
+    // ============================================
+
+    public function listCategories(Request $request)
+    {
+        $query = Category::withCount('products');
+
+        // Search filter
+        if ($request->has('search') && $request->search != '') {
+            $search = $request->search;
+            $query->where('name', 'ILIKE', "%{$search}%");
+        }
+
+        // Order by name
+        $categories = $query->orderBy('name', 'asc')->paginate(15);
+
+        // Return JSON for AJAX requests
+        if ($request->wantsJson()) {
+            return response()->json([
+                'categories' => $categories->items(),
+                'pagination' => [
+                    'current_page' => $categories->currentPage(),
+                    'last_page' => $categories->lastPage(),
+                    'total' => $categories->total(),
+                ]
+            ]);
+        }
+
+        return view('admin.categories.index', compact('categories'));
+    }
+
+    public function createCategory()
+    {
+        return view('admin.categories.create');
+    }
+
+    public function storeCategory(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255|unique:category,name',
+        ]);
+
+        Category::create($validated);
+
+        return redirect()->route('admin.categories.index')->with('success', 'Category created successfully.');
+    }
+
+    public function editCategory($id)
+    {
+        $category = Category::findOrFail($id);
+        return view('admin.categories.edit', compact('category'));
+    }
+
+    public function updateCategory(Request $request, $id)
+    {
+        $category = Category::findOrFail($id);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255', Rule::unique('category', 'name')->ignore($category->id)],
+        ]);
+
+        $category->update($validated);
+
+        return redirect()->route('admin.categories.index')->with('success', 'Category updated successfully.');
+    }
+
+    public function destroyCategory($id)
+    {
+        $category = Category::findOrFail($id);
+        
+        if ($category->products()->count() > 0) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Cannot delete category with existing products.'
+            ], 400);
+        }
+
+        $category->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Category deleted successfully.'
+        ]);
+    }
+
+    // ============================================
+    //   Order Management Methods
+    // ============================================
+
+    public function listOrders(Request $request)
+    {
+        $query = Order::with(['customer', 'orderItems.product']);
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $orders = $query->orderBy('creation_date', 'desc')->paginate(15);
+
+        return view('admin.orders.index', [
+            'orders' => $orders,
+            'statusFilter' => $request->status,
+            'statuses' => [
+                'processing',
+                'ready_for_shipment',
+                'shipped',
+                'delivered',
+                'cancelled',
+            ],
+        ]);
+    }
+
+    public function updateOrderStatus(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'status' => ['required', Rule::in([
+                'processing',
+                'ready_for_shipment',
+                'shipped',
+                'delivered',
+                'cancelled',
+            ])],
+        ]);
+
+        $order = Order::findOrFail($id);
+
+        try {
+            $order->update(['status' => $validated['status']]);
+        } catch (QueryException $exception) {
+            return redirect()
+                ->route('admin.orders.index')
+                ->with('error', 'Could not update order status.');
+        }
+
+        return redirect()
+            ->route('admin.orders.index')
+            ->with('success', 'Order status updated successfully.');
     }
 
     /**

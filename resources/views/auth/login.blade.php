@@ -3,8 +3,9 @@
 @section('title', 'Login')
 
 @section('content')
-<div class="my-5 row justify-content-center">
-    <div class="col-md-6 col-lg-5 card shadow-sm p-5">
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5 col-lg-4 card shadow-sm p-5">
         <h3 class="text-center mb-4">Login</h3>
         <form method="POST" action="{{ route('login') }}">
             @csrf
@@ -38,8 +39,12 @@
                 >
             </div>
 
-            <button type="submit" class="btn btn-primary w-100 mb-3">Login</button>
-        </form>
+                        <button type="submit" class="btn btn-primary w-100 mb-3">Login</button>
+
+                        <div class="text-center">
+                            <a href="{{ route('password.request') }}" class="text-decoration-none">Forgot your password?</a>
+                        </div>
+                    </form>
 
         <hr>
 

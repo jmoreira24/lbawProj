@@ -19,13 +19,37 @@
     </head>
     <body>
         <main>
-            <header class="d-flex justify-content-between p-3">
-                <h1><a class="text-white text-decoration-none" href="{{ route('admin.customers.index') }}">TechFlow</a></h1>
-                <div class="d-flex align-items-center gap-3">
-                    <span class="text-white">
-                        {{ Auth::guard('admin')->user()->name }}
-                    </span>
-                    <a class="btn btn-outline-light" href="{{ route('logout') }}">Logout</a>
+            <!-- Same Header as Main App -->
+            <header class="d-flex align-items-center justify-content-between p-3 border-bottom">
+                <h1><a href="{{ route('admin.customers.index') }}">TechFlow</a></h1>
+
+                <nav class="d-flex align-items-center gap-3">
+                    @php
+                        $isCustomersPage = request()->routeIs('admin.customers.*') || str_contains(request()->path(), 'admin/customers');
+                        $isProductsPage = request()->routeIs('admin.products.*') || str_contains(request()->path(), 'admin/products');
+                        $isOrdersPage = request()->routeIs('admin.orders.*') || str_contains(request()->path(), 'admin/orders');
+                    @endphp
+                    <a href="{{ route('admin.customers.index') }}" 
+                       class="btn btn-sm {{ $isCustomersPage ? 'btn-outline-light' : 'btn-link text-white text-decoration-none' }}">
+                        Customers
+                    </a>
+                    <a href="{{ route('admin.products.index') }}" 
+                       class="btn btn-sm {{ $isProductsPage ? 'btn-outline-light' : 'btn-link text-white text-decoration-none' }}">
+                        Products
+                    </a>
+                    <a href="{{ route('admin.orders.index') }}" 
+                       class="btn btn-sm {{ $isOrdersPage ? 'btn-outline-light' : 'btn-link text-white text-decoration-none' }}">
+                        Orders
+                    </a>
+                </nav>
+
+                <div class="d-flex align-items-center header-actions">
+                    @auth('admin')
+                        <span class="text-white" style="padding: 0.375rem 0.75rem; font-size: 0.875rem;">
+                            {{ Auth::guard('admin')->user()->name }}
+                        </span>
+                        <a href="{{ route('logout') }}" class="btn btn-sm btn-outline-light">Logout</a>
+                    @endauth
                 </div>
             </header>
 
@@ -64,5 +88,17 @@
                 </div>
             </div>
         </main>
+        <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const alert = document.querySelector('.alert.alert-success');
+            if (!alert) {
+                return;
+            }
+
+            setTimeout(() => {
+                alert.remove();
+            }, 2000);
+        });
+        </script>
     </body>
 </html>

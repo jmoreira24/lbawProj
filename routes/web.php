@@ -7,15 +7,22 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\WishlistController;
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Auth\AdminLoginController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\NotificationController;
 
 // Currenty no home page yet, products list page as a subtitute
 Route::redirect('/', '/products');
+
+// About Us page
+Route::view('/about', 'pages.about')->name('about');
 
 
 // Product
@@ -82,6 +89,14 @@ Route::controller(RegisterController::class)->middleware('guest')->group(functio
     Route::post('/register', 'register');
 });
 
+// Forgot Password
+Route::controller(ForgotPasswordController::class)->middleware('guest')->group(function () {
+    Route::get('/forgot-password', 'showLinkRequestForm')->name('password.request');
+    Route::post('/forgot-password', 'sendResetLinkEmail')->name('password.email');
+    Route::get('/reset-password/{token}', 'showResetForm')->name('password.reset');
+    Route::post('/reset-password', 'reset')->name('password.update');
+});
+
 // Checkout form
 Route::get('/checkout', [CheckoutController::class, 'showForm'])
     ->name('checkout.form')
@@ -138,6 +153,42 @@ Route::controller(ReviewController::class)->group(function () {
     });
 });
 
+//Delete my account
+Route::middleware('auth')->delete('/profile', [CustomerController::class, 'deleteAccount'])
+    ->name('customer.delete');
+
+// Wishlist
+Route::middleware('auth')->group(function () {
+    Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
+    Route::post('/wishlist/add', [WishlistController::class, 'add'])->name('wishlist.add');
+    Route::post('/wishlist/remove', [WishlistController::class, 'remove'])->name('wishlist.remove');
+    Route::post('/wishlist/toggle', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
+});
+
+// Notifications
+Route::middleware('auth')->prefix('notifications')->name('notifications.')->group(function () {
+    Route::get('/', [NotificationController::class, 'index'])->name('index');
+    Route::post('/{id}/read', [NotificationController::class, 'markAsRead'])->name('markAsRead');
+    Route::post('/read-all', [NotificationController::class, 'markAllAsRead'])->name('markAllAsRead');
+    Route::get('/unread-count', [NotificationController::class, 'getUnreadCount'])->name('unreadCount');
+});
+
+
+// Admin Authentication
+Route::controller(AdminLoginController::class)->group(function () {
+    Route::get('/admin/login', 'showLoginForm')->name('admin.login.form');
+    Route::post('/admin/login', 'authenticate')->name('admin.login');
+});
+
+// Notifications (US312, US313, US314)
+Route::middleware('auth')->prefix('notifications')->name('notifications.')->group(function () {
+    Route::get('/', [NotificationController::class, 'index'])->name('index');
+    Route::post('/{id}/read', [NotificationController::class, 'markAsRead'])->name('read');
+    Route::post('/read-all', [NotificationController::class, 'markAllAsRead'])->name('readAll');
+    Route::get('/unread-count', [NotificationController::class, 'getUnreadCount'])->name('unreadCount');
+    Route::get('/recent', [NotificationController::class, 'getRecent'])->name('recent');
+});
+
 // Admin Routes (protected by IsAdmin middleware)
 Route::middleware('isAdmin')->prefix('admin')->name('admin.')->group(function () {
     Route::controller(AdminController::class)->group(function () {
@@ -152,5 +203,31 @@ Route::middleware('isAdmin')->prefix('admin')->name('admin.')->group(function ()
         // Review moderation routes (US62)
         Route::get('/reviews', 'listReviews')->name('reviews.index');
         Route::delete('/reviews/{reviewId}', 'deleteReview')->name('reviews.delete');
+    });
+    
+    // Product Management
+    Route::controller(AdminController::class)->prefix('products')->name('products.')->group(function () {
+        Route::get('/', 'listProducts')->name('index');
+        Route::get('/create', 'createProduct')->name('create');
+        Route::post('/', 'storeProduct')->name('store');
+        Route::get('/{id}/edit', 'editProduct')->name('edit');
+        Route::put('/{id}', 'updateProduct')->name('update');
+        Route::delete('/{id}', 'destroyProduct')->name('destroy');
+    });
+    
+    // Category Management
+    Route::controller(AdminController::class)->prefix('categories')->name('categories.')->group(function () {
+        Route::get('/', 'listCategories')->name('index');
+        Route::get('/create', 'createCategory')->name('create');
+        Route::post('/', 'storeCategory')->name('store');
+        Route::get('/{id}/edit', 'editCategory')->name('edit');
+        Route::put('/{id}', 'updateCategory')->name('update');
+        Route::delete('/{id}', 'destroyCategory')->name('destroy');
+    });
+
+    // Order Management
+    Route::controller(AdminController::class)->prefix('orders')->name('orders.')->group(function () {
+        Route::get('/', 'listOrders')->name('index');
+        Route::post('/{id}/status', 'updateOrderStatus')->name('updateStatus');
     });
 });
