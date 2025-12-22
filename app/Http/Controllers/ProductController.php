@@ -11,7 +11,7 @@ use Illuminate\View\View;
 
 class ProductController extends Controller
 {
-    public function displayProductList(Request $request): View
+    public function displayProductList(Request $request)
     {
         $query = Product::with('category');
 
@@ -29,6 +29,14 @@ class ProductController extends Controller
         // Retrieve all categories for the filter sidebar
         $categories = Category::all();
 
+        // Return partial HTML for AJAX requests
+        if ($request->wantsJson()) {
+            return response()->json([
+                'products' => view('partials.products-grid', ['products' => $products])->render(),
+                'pagination' => (string) $products->links(),
+            ]);
+        }
+
         return view('pages.products.index', [
             'products' => $products,
             'categories' => $categories
@@ -41,6 +49,18 @@ class ProductController extends Controller
 
         return view('pages.products.show', [
             'product' => $product
+        ]);
+    }
+
+    /**
+     * Get the current stock level for a product (AJAX endpoint)
+     */
+    public function getStock(Product $product)
+    {
+        return response()->json([
+            'product_id' => $product->id,
+            'stock' => $product->stock,
+            'in_stock' => $product->stock > 0
         ]);
     }
 

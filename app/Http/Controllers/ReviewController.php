@@ -9,9 +9,31 @@ use Illuminate\Support\Facades\Auth;
 
 class ReviewController extends Controller
 {
-    /**
-     * Display reviews for a product (US14)
-     */
+    private function validateReviewEligibility($customer, $productId): ?string
+    {
+        // Check if customer has already reviewed this product
+        $existingReview = Review::where('customer_id', $customer->id)
+            ->where('product_id', $productId)
+            ->first();
+
+        if ($existingReview) {
+            return 'You have already reviewed this product.';
+        }
+
+        // Check if customer has purchased this product
+        $hasPurchased = $customer->orders()
+            ->whereHas('orderItems', function ($query) use ($productId) {
+                $query->where('product_id', $productId);
+            })
+            ->exists();
+
+        if (!$hasPurchased) {
+            return 'You can only review products you have purchased.';
+        }
+
+        return null;
+    }
+
     public function showProductReviews($productId)
     {
         $product = Product::findOrFail($productId);
@@ -20,15 +42,28 @@ class ReviewController extends Controller
             ->orderBy('creation_date', 'desc')
             ->paginate(10);
 
+        if (request()->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'product_id' => $product->id,
+                    'reviews' => $reviews->items(),
+                    'pagination' => [
+                        'current_page' => $reviews->currentPage(),
+                        'last_page' => $reviews->lastPage(),
+                        'total' => $reviews->total(),
+                        'per_page' => $reviews->perPage(),
+                    ],
+                ],
+            ]);
+        }
+
         return view('reviews.product-reviews', [
             'product' => $product,
             'reviews' => $reviews,
         ]);
     }
 
-    /**
-     * Show form to create a review (US41)
-     */
     public function createReview($productId)
     {
         $this->authorize('create', Review::class);
@@ -36,32 +71,14 @@ class ReviewController extends Controller
         $product = Product::findOrFail($productId);
         $customer = Auth::user();
 
-        // Check if customer has already reviewed this product (BR03)
-        $existingReview = Review::where('customer_id', $customer->id)
-            ->where('product_id', $productId)
-            ->first();
-
-        if ($existingReview) {
-            return redirect()->back()->with('error', 'You have already reviewed this product.');
-        }
-
-        // Check if customer has purchased this product (BR07)
-        $hasPurchased = $customer->orders()
-            ->whereHas('orderItems', function ($query) use ($productId) {
-                $query->where('product_id', $productId);
-            })
-            ->exists();
-
-        if (!$hasPurchased) {
-            return redirect()->back()->with('error', 'You can only review products you have purchased.');
+        $eligibilityError = $this->validateReviewEligibility($customer, $productId);
+        if ($eligibilityError) {
+            return redirect()->back()->with('error', $eligibilityError);
         }
 
         return view('reviews.create', ['product' => $product]);
     }
 
-    /**
-     * Store a new review (US41)
-     */
     public function storeReview(Request $request, $productId)
     {
         $this->authorize('create', Review::class);
@@ -74,32 +91,13 @@ class ReviewController extends Controller
         $product = Product::findOrFail($productId);
         $customer = Auth::user();
 
-        // Check if customer has already reviewed this product (BR03)
-        $existingReview = Review::where('customer_id', $customer->id)
-            ->where('product_id', $productId)
-            ->first();
-
-        if ($existingReview) {
-            $errorMsg = 'You have already reviewed this product.';
+        $eligibilityError = $this->validateReviewEligibility($customer, $productId);
+        if ($eligibilityError) {
+            $statusCode = str_contains($eligibilityError, 'already reviewed') ? 422 : 403;
             if ($request->expectsJson()) {
-                return response()->json(['success' => false, 'message' => $errorMsg], 422);
+                return response()->json(['success' => false, 'message' => $eligibilityError], $statusCode);
             }
-            return redirect()->back()->with('error', $errorMsg);
-        }
-
-        // Check if customer has purchased this product (BR07)
-        $hasPurchased = $customer->orders()
-            ->whereHas('orderItems', function ($query) use ($productId) {
-                $query->where('product_id', $productId);
-            })
-            ->exists();
-
-        if (!$hasPurchased) {
-            $errorMsg = 'You can only review products you have purchased.';
-            if ($request->expectsJson()) {
-                return response()->json(['success' => false, 'message' => $errorMsg], 403);
-            }
-            return redirect()->back()->with('error', $errorMsg);
+            return redirect()->back()->with('error', $eligibilityError);
         }
 
         $review = Review::create([
@@ -127,9 +125,6 @@ class ReviewController extends Controller
         return redirect()->route('products.show', $productId)->with('success', 'Review submitted successfully!');
     }
 
-    /**
-     * Show form to edit review (US51)
-     */
     public function editReview($reviewId)
     {
         $review = Review::findOrFail($reviewId);
@@ -144,9 +139,6 @@ class ReviewController extends Controller
         ]);
     }
 
-    /**
-     * Update review (US51)
-     */
     public function updateReview(Request $request, $reviewId)
     {
         $review = Review::findOrFail($reviewId);
@@ -180,9 +172,7 @@ class ReviewController extends Controller
         return redirect()->route('products.show', $review->product_id)->with('success', 'Review updated successfully!');
     }
 
-    /**
-     * Delete review (US52)
-     */
+
     public function deleteReview(Request $request, $reviewId)
     {
         $review = Review::findOrFail($reviewId);

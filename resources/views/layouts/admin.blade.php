@@ -28,6 +28,7 @@
                         $isCustomersPage = request()->routeIs('admin.customers.*') || str_contains(request()->path(), 'admin/customers');
                         $isProductsPage = request()->routeIs('admin.products.*') || str_contains(request()->path(), 'admin/products');
                         $isOrdersPage = request()->routeIs('admin.orders.*') || str_contains(request()->path(), 'admin/orders');
+                        $isReviewsPage = request()->routeIs('admin.reviews.*') || str_contains(request()->path(), 'admin/reviews');
                     @endphp
                     <a href="{{ route('admin.customers.index') }}" 
                        class="btn btn-sm {{ $isCustomersPage ? 'btn-outline-light' : 'btn-link text-white text-decoration-none' }}">
@@ -41,6 +42,10 @@
                        class="btn btn-sm {{ $isOrdersPage ? 'btn-outline-light' : 'btn-link text-white text-decoration-none' }}">
                         Orders
                     </a>
+                    <a href="{{ route('admin.reviews.index') }}" 
+                       class="btn btn-sm {{ $isReviewsPage ? 'btn-outline-light' : 'btn-link text-white text-decoration-none' }}">
+                        Reviews
+                    </a>
                 </nav>
 
                 <div class="d-flex align-items-center header-actions">
@@ -53,24 +58,7 @@
                 </div>
             </header>
 
-            <!-- Admin Navigation Menu -->
-            <nav class="navbar navbar-expand-lg navbar-light bg-light mb-4">
-                <div class="container-fluid">
-                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbar">
-                        <span class="navbar-toggler-icon"></span>
-                    </button>
-                    <div class="collapse navbar-collapse" id="adminNavbar">
-                        <ul class="navbar-nav me-auto">
-                            <li class="nav-item">
-                                <a class="nav-link {{ Route::is('admin.customers.index') ? 'active' : '' }}" href="{{ route('admin.customers.index') }}">Customers</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link {{ Route::is('admin.reviews.index') ? 'active' : '' }}" href="{{ route('admin.reviews.index') }}">Review Moderation</a>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </nav>
+
 
             <section id="content" class="container py-4">
                 @yield('content')

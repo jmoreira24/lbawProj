@@ -222,6 +222,8 @@ function initProductDetailPage() {
     }
     
     const formData = new URLSearchParams(new FormData(form));
+    const productId = formData.get('product_id');
+    
     fetch(form.action, {
       method: 'POST',
       headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
@@ -234,6 +236,9 @@ function initProductDetailPage() {
         msgEl.className += ' alert-success';
         msgEl.textContent = data.message || 'Added to cart';
         updateCartBadge();
+        
+        // Update stock display without page refresh
+        updateStockDisplay(productId);
       } else {
         msgEl.className += ' alert-danger';
         msgEl.textContent = data.message || 'Could not add to cart';
@@ -250,6 +255,40 @@ function initProductDetailPage() {
       setTimeout(() => { msgEl.remove(); }, 2500);
     });
   });
+}
+
+/**
+ * Fetch updated stock level from server and update the display
+ */
+function updateStockDisplay(productId) {
+  fetch(`/products/${productId}/stock`, {
+    method: 'GET',
+    headers: { 'Accept': 'application/json' }
+  })
+  .then(r => r.json())
+  .then(data => {
+    const stockDisplay = document.getElementById('stock-display');
+    if (!stockDisplay) return;
+    
+    if (data.in_stock) {
+      stockDisplay.innerHTML = `<p class="text-success fw-bold"><span id="stock-count">${data.stock}</span> in stock</p>`;
+    } else {
+      stockDisplay.innerHTML = '<p class="text-danger fw-bold">Out of stock</p>';
+      
+      // Disable add to cart button
+      const addBtn = document.getElementById('add-to-cart-btn');
+      if (addBtn) {
+        addBtn.disabled = true;
+      }
+    }
+    
+    // Update quantity input max attribute
+    const quantityInput = document.querySelector('.quantity-input');
+    if (quantityInput && data.stock > 0) {
+      quantityInput.max = data.stock;
+    }
+  })
+  .catch(err => console.error('Failed to update stock:', err));
 }
 
 function initAdminSearch() {
@@ -762,6 +801,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initReviewForm();
   initInlineEditForms(); // Sets up event delegation
   initDeleteReviewButtons();
+  initCategoryFilter();
   
   // Update cart badge immediately on page load
   updateCartBadge();
@@ -838,4 +878,48 @@ document.querySelectorAll('.wishlist-btn').forEach(btn => {
     });
 });
 
-
+// Category filtering with AJAX
+function initCategoryFilter() {
+    const categoryLinks = document.querySelectorAll('.category-link');
+    
+    if (categoryLinks.length === 0) return;
+    
+    categoryLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            const categoryId = this.getAttribute('data-category');
+            
+            // Update active state
+            document.querySelectorAll('#categoryList .list-group-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            this.closest('.list-group-item').classList.add('active');
+            
+            // Build URL with category parameter
+            const url = new URL(window.location.origin + '/products');
+            if (categoryId) {
+                url.searchParams.append('category', categoryId);
+            }
+            
+            // Fetch partial HTML from server
+            fetch(url.toString(), {
+                headers: { 'Accept': 'application/json' }
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Update products container with partial HTML
+                const productsContainer = document.getElementById('productsContainer');
+                productsContainer.innerHTML = data.products;
+                
+                // Update pagination with partial HTML
+                const paginationContainer = document.getElementById('paginationContainer');
+                paginationContainer.innerHTML = data.pagination;
+                
+                // Update URL without reload
+                window.history.pushState({category: categoryId}, '', url.toString());
+            })
+            .catch(error => console.error('Category filter error:', error));
+        });
+    });
+}

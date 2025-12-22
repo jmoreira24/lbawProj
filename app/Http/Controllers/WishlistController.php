@@ -4,12 +4,12 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use App\Models\Product;
+use App\Models\Wishlist;
+use App\Models\WishlistItem;
 
 class WishlistController extends Controller
 {
-    // show user wishlist
     public function index()
     {
         if (!Auth::check()) {
@@ -17,29 +17,13 @@ class WishlistController extends Controller
         }
 
         $customerId = Auth::id();
+        $wishlist = Wishlist::where('customer_id', $customerId)->first();
 
-        // get the user's wishlist id
-        $wishlist = DB::table('wishlist')
-            ->where('customer_id', $customerId)
-            ->first();
-
-        if (!$wishlist) {
-            $items = collect(); // empty wishlist
-        } else {
-            $wishlistId = $wishlist->id;
-
-            // get all products from the wishlist
-            $items = DB::table('wishlist_item')
-                ->where('wishlist_id', $wishlistId)
-                ->join('product', 'wishlist_item.product_id', '=', 'product.id')
-                ->select('product.*')
-                ->get();
-        }
+        $items = $wishlist ? $wishlist->products()->get() : collect();
 
         return view('pages.wishlist.index', ['items' => $items]);
     }
 
-    // add product to wishlist
     public function add(Request $request)
     {
         if (!Auth::check()) {
@@ -53,25 +37,15 @@ class WishlistController extends Controller
         $customerId = Auth::id();
         $productId = $request->product_id;
 
-        // get or create the user's wishlist
-        $wishlist = DB::table('wishlist')->where('customer_id', $customerId)->first();
-        if (!$wishlist) {
-            $wishlistId = DB::table('wishlist')->insertGetId([
-                'customer_id' => $customerId
-            ]);
-        } else {
-            $wishlistId = $wishlist->id;
-        }
+        $wishlist = Wishlist::firstOrCreate(['customer_id' => $customerId]);
 
-        // check if the product is already in wishlist
-        $exists = DB::table('wishlist_item')
-            ->where('wishlist_id', $wishlistId)
+        $exists = WishlistItem::where('wishlist_id', $wishlist->id)
             ->where('product_id', $productId)
-            ->first();
+            ->exists();
 
         if (!$exists) {
-            DB::table('wishlist_item')->insert([
-                'wishlist_id' => $wishlistId,
+            WishlistItem::create([
+                'wishlist_id' => $wishlist->id,
                 'product_id' => $productId
             ]);
         }
@@ -79,7 +53,6 @@ class WishlistController extends Controller
         return redirect()->back()->with('success', 'Added to wishlist');
     }
 
-    // remove product from wishlist
     public function remove(Request $request)
     {
         if (!Auth::check()) {
@@ -93,30 +66,27 @@ class WishlistController extends Controller
         $customerId = Auth::id();
         $productId = $request->product_id;
 
-        $wishlist = DB::table('wishlist')->where('customer_id', $customerId)->first();
+        $wishlist = Wishlist::where('customer_id', $customerId)->first();
         if ($wishlist) {
-            DB::table('wishlist_item')
-                ->where('wishlist_id', $wishlist->id)
+            WishlistItem::where('wishlist_id', $wishlist->id)
                 ->where('product_id', $productId)
                 ->delete();
         }
 
         return redirect()->back()->with('success', 'Removed from wishlist');
     }
+
     public static function isInWishlist($productId): bool
     {
         if (!Auth::check()) return false;
 
         $customerId = Auth::id();
-        $wishlist = DB::table('wishlist')->where('customer_id', $customerId)->first();
+        $wishlist = Wishlist::where('customer_id', $customerId)->first();
         if (!$wishlist) return false;
 
-        $exists = DB::table('wishlist_item')
-            ->where('wishlist_id', $wishlist->id)
+        return WishlistItem::where('wishlist_id', $wishlist->id)
             ->where('product_id', $productId)
             ->exists();
-
-        return $exists;
     }
 
     public function toggle(Request $request)
@@ -132,33 +102,21 @@ class WishlistController extends Controller
         $customerId = Auth::id();
         $productId = $request->product_id;
 
-        // Get or create wishlist
-        $wishlist = DB::table('wishlist')->where('customer_id', $customerId)->first();
-        if (!$wishlist) {
-            $wishlistId = DB::table('wishlist')->insertGetId(['customer_id' => $customerId]);
-        } else {
-            $wishlistId = $wishlist->id;
-        }
+        $wishlist = Wishlist::firstOrCreate(['customer_id' => $customerId]);
 
-        // toggle
-        $exists = DB::table('wishlist_item')
-            ->where('wishlist_id', $wishlistId)
+        $exists = WishlistItem::where('wishlist_id', $wishlist->id)
             ->where('product_id', $productId)
             ->first();
 
         if ($exists) {
-            DB::table('wishlist_item')
-                ->where('wishlist_id', $wishlistId)
-                ->where('product_id', $productId)
-                ->delete();
+            $exists->delete();
             return response()->json(['success' => true, 'status' => 'removed']);
         } else {
-            DB::table('wishlist_item')->insert([
-                'wishlist_id' => $wishlistId,
+            WishlistItem::create([
+                'wishlist_id' => $wishlist->id,
                 'product_id' => $productId
             ]);
             return response()->json(['success' => true, 'status' => 'added']);
         }
     }
-
 }
