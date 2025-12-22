@@ -24,6 +24,12 @@ Route::redirect('/', '/products');
 // About Us page
 Route::view('/about', 'pages.about')->name('about');
 
+// Contact Us page
+Route::view('/contact', 'pages.contact')->name('contact');
+
+//main features
+Route::view('/features', 'pages.features')->name('features');
+
 
 // Product
 Route::controller(ProductController::class)->group(function () {
