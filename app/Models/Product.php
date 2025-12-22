@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
+use App\Events\ProductAvailableNotification;
 
 class Product extends Model
 {
@@ -28,6 +29,17 @@ class Product extends Model
         'stock' => 'integer',
         'creation_date' => 'date'
     ];
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::updated(function ($product) {
+            if ($product->isDirty('stock') && $product->stock > 0 && $product->getOriginal('stock') <= 0) {
+                ProductAvailableNotification::dispatch($product);
+            }
+        });
+    }
     
     public function category(): BelongsTo
     {
@@ -37,27 +49,5 @@ class Product extends Model
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class);
-    }
-
-    /**
-     * Get all customers who have this product in their wishlist
-     */
-    public function getCustomersWithProductInWishlist()
-    {
-        return DB::table('wishlist_item')
-            ->join('wishlist', 'wishlist_item.wishlist_id', '=', 'wishlist.id')
-            ->where('wishlist_item.product_id', $this->id)
-            ->pluck('wishlist.customer_id');
-    }
-
-    /**
-     * Get all customers who have this product in their cart
-     */
-    public function getCustomersWithProductInCart()
-    {
-        return DB::table('shopping_cart_item')
-            ->join('shopping_cart', 'shopping_cart_item.shopping_cart_id', '=', 'shopping_cart.id')
-            ->where('shopping_cart_item.product_id', $this->id)
-            ->pluck('shopping_cart.customer_id');
     }
 }

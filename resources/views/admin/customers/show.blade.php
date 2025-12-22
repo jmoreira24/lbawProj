@@ -40,10 +40,10 @@
                 </div>
             </div>
             <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-                <a href="{{ route('admin.customers.edit', $customer->id) }}" class="btn btn-primary btn-sm">Edit Customer</a>
+                <a href="{{ route('admin.customers.edit', $customer->id) }}" class="btn btn-primary">Edit Customer</a>
                 <form action="{{ route('admin.customers.toggleBlock', $customer->id) }}" method="POST" class="inline-form">
                     @csrf
-                    <button type="submit" class="btn btn-sm {{ $customer->is_blocked ? 'btn-outline-success' : 'btn-danger' }}">
+                    <button type="submit" class="btn {{ $customer->is_blocked ? 'btn-outline-success' : 'btn-danger' }}">
                         {{ $customer->is_blocked ? 'Unblock' : 'Block' }}
                     </button>
                 </form>
@@ -93,7 +93,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             const button = this.querySelector('button[type="submit"]');
             if (button) {
-                button.className = `btn btn-sm ${data.customer.is_blocked ? 'btn-outline-success' : 'btn-outline-danger'}`;
+                button.className = `btn ${data.customer.is_blocked ? 'btn-outline-success' : 'btn-danger'}`;
                 button.textContent = data.customer.is_blocked ? 'Unblock' : 'Block';
             }
 

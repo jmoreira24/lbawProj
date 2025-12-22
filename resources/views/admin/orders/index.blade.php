@@ -24,7 +24,7 @@
                 </div>
                 <div class="col-md-6 text-md-end">
                     <button type="submit" class="btn btn-primary">Apply Filter</button>
-                    <a href="{{ route('admin.orders.index') }}" class="btn btn-outline-secondary">Clear</a>
+                    <a href="{{ route('admin.orders.index') }}" class="btn btn-secondary">Clear</a>
                 </div>
             </form>
         </div>
@@ -65,7 +65,7 @@
                                 </td>
                                 <td class="text-center">
                                     <button type="button"
-                                            class="btn btn-sm btn-outline-primary"
+                                            class="btn btn-sm btn-primary"
                                             data-bs-toggle="modal"
                                             data-bs-target="#orderModal{{ $order->id }}">
                                         View
@@ -77,8 +77,10 @@
                 </table>
             </div>
 
-            <div class="card-footer">
-                {{ $orders->withQueryString()->links() }}
+            <div class="card-footer d-flex justify-content-between align-items-center mt-4">
+                <nav aria-label="Page navigation" class="mt-3">
+                    {{ $orders->withQueryString()->links() }}
+                </nav>
             </div>
         @else
             <div class="card-body">
@@ -119,7 +121,7 @@
                                 @endforeach
                             </select>
                         </div>
-                        <button type="submit" class="btn btn-sm btn-primary">
+                        <button type="submit" class="btn btn-primary">
                             Save
                         </button>
                     </form>

@@ -194,7 +194,7 @@ class AdminController extends Controller
         }
 
         // Newest products first
-        $products = $query->orderBy('creation_date', 'desc')->paginate(15);
+        $products = $query->orderBy('creation_date', 'desc')->paginate(10);
         $categories = Category::all();
 
         // Return JSON for AJAX requests
@@ -384,7 +384,7 @@ class AdminController extends Controller
             $query->where('status', $request->status);
         }
 
-        $orders = $query->orderBy('creation_date', 'desc')->paginate(15);
+        $orders = $query->orderBy('creation_date', 'desc')->paginate(10);
 
         return view('admin.orders.index', [
             'orders' => $orders,
@@ -424,5 +424,51 @@ class AdminController extends Controller
         return redirect()
             ->route('admin.orders.index')
             ->with('success', 'Order status updated successfully.');
+    }
+
+    /**
+     * List all reviews for moderation (US62)
+     */
+    public function listReviews(Request $request)
+    {
+        $query = \App\Models\Review::query()
+            ->with(['customer', 'product'])
+            ->orderBy('creation_date', 'desc');
+
+        // Apply search filter if provided - only search by customer name
+        if ($request->has('search') && $request->search != '') {
+            $search = $request->search;
+            $query->whereHas('customer', function ($q) use ($search) {
+                $q->where('name', 'ILIKE', "%{$search}%");
+            });
+        }
+
+        $reviews = $query->paginate(10);
+
+        // Return JSON for AJAX requests
+        if ($request->wantsJson()) {
+            return response()->json([
+                'reviews' => $reviews->items(),
+                'pagination' => [
+                    'current_page' => $reviews->currentPage(),
+                    'last_page' => $reviews->lastPage(),
+                    'total' => $reviews->total(),
+                ]
+            ]);
+        }
+
+        return view('admin.reviews.index', compact('reviews'));
+    }
+
+    /**
+     * Delete a review (US62)
+     */
+    public function deleteReview($reviewId)
+    {
+        $review = \App\Models\Review::findOrFail($reviewId);
+        $review->delete();
+
+        return redirect()->route('admin.reviews.index')
+            ->with('success', 'Review deleted successfully!');
     }
 }

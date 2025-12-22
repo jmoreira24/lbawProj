@@ -17,9 +17,9 @@
     @if(count($cartItems) === 0)
         <div class="alert alert-info">Your cart is empty. <a href="{{ route('products.index') }}">Continue shopping</a></div>
     @else
-        <div class="table-responsive">
-            <table class="table table-striped">
-                <thead>
+        <div class="table-responsive" style="border-radius: 0.375rem; overflow: hidden;">
+            <table class="table mb-0">
+                <thead class="table-light">
                     <tr>
                         <th></th>
                         <th>Product</th>
@@ -56,7 +56,7 @@
             </table>
         </div>
 
-        <form action="{{ route('checkout.place') }}" method="POST" class="mt-4">
+        <form action="{{ route('checkout.place') }}" method="POST" class="mt-3">
             @csrf
             
             <div class="row">
@@ -84,9 +84,9 @@
                 <input type="text" class="form-control" id="shipping_address" name="shipping_address" placeholder="Enter your shipping address" required>
             </div>
 
-            <div class="d-flex justify-content-between">
-                <a href="{{ route('cart.index') }}" class="btn btn-outline-secondary">Back to Cart</a>
-                <button type="submit" class="btn btn-success">Place Order</button>
+            <div class="d-flex justify-content-between mt-5">
+                <a href="{{ route('cart.index') }}" class="btn btn-secondary">Back to Cart</a>
+                <button type="submit" class="btn btn-primary">Place Order</button>
             </div>
         </form>
     @endif

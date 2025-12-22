@@ -39,12 +39,12 @@
                         
                         @auth
                             @if(Auth::user()->id === $review->customer_id)
-                                <div class="btn-group" role="group">
-                                    <a href="{{ route('reviews.edit', $review->id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                <div class="d-flex gap-2">
+                                    <a href="{{ route('reviews.edit', $review->id) }}" class="btn btn-sm btn-primary">Edit</a>
                                     <form method="POST" action="{{ route('reviews.delete', $review->id) }}" style="display: inline;">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?')">Delete</button>
+                                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
                                     </form>
                                 </div>
                             @endif

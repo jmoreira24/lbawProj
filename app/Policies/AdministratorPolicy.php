@@ -8,7 +8,6 @@ use Illuminate\Auth\Access\Response;
 
 class AdministratorPolicy
 {
-    // Check if user is an admin
     public function admin(Customer $user): Response
     {
         $admin = Administrator::find($user->id);

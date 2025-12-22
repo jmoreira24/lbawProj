@@ -33,7 +33,6 @@ Route::view('/features', 'pages.features')->name('features');
 
 // Product
 Route::controller(ProductController::class)->group(function () {
-    // List all products with optional category filtering
     Route::get('/products', 'displayProductList')->name('products.index');
     
     // Smart/unified search - real-time AJAX search
@@ -50,6 +49,9 @@ Route::controller(ProductController::class)->group(function () {
     
     // View details of a product
     Route::get('/products/{product}', 'displayProduct')->name('products.show')->where('product', '[0-9]+');
+    
+    // Get current stock level for a product (AJAX)
+    Route::get('/products/{product}/stock', 'getStock')->name('products.stock')->where('product', '[0-9]+');
     
     // Get reviews list for a product (for AJAX reload)
     Route::get('/products/{product}/reviews-list', 'getReviewsList')->name('products.reviews-list')->where('product', '[0-9]+');
@@ -135,26 +137,21 @@ Route::post('/customer/{id}/edit', [CustomerController::class, 'updateProfile'])
     ->name('customer.update')
     ->middleware('auth');
 
-// Reviews (US14, US41, US51, US52)
+// Reviews
 Route::controller(ReviewController::class)->group(function () {
     // View reviews for a product (US14)
     Route::get('/products/{productId}/reviews', 'showProductReviews')->name('reviews.product');
     
     // Authenticated user routes
     Route::middleware('auth')->group(function () {
-        // Create review form (US41)
         Route::get('/products/{productId}/reviews/create', 'createReview')->name('reviews.create');
         
-        // Store review (US41)
         Route::post('/products/{productId}/reviews', 'storeReview')->name('reviews.store');
         
-        // Edit review (US51)
         Route::get('/reviews/{reviewId}/edit', 'editReview')->name('reviews.edit');
         
-        // Update review (US51)
         Route::put('/reviews/{reviewId}', 'updateReview')->name('reviews.update');
         
-        // Delete review (US52)
         Route::delete('/reviews/{reviewId}', 'deleteReview')->name('reviews.delete');
     });
 });
@@ -171,22 +168,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/wishlist/toggle', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
 });
 
-// Notifications
-Route::middleware('auth')->prefix('notifications')->name('notifications.')->group(function () {
-    Route::get('/', [NotificationController::class, 'index'])->name('index');
-    Route::post('/{id}/read', [NotificationController::class, 'markAsRead'])->name('markAsRead');
-    Route::post('/read-all', [NotificationController::class, 'markAllAsRead'])->name('markAllAsRead');
-    Route::get('/unread-count', [NotificationController::class, 'getUnreadCount'])->name('unreadCount');
-});
-
-
 // Admin Authentication
 Route::controller(AdminLoginController::class)->group(function () {
     Route::get('/admin/login', 'showLoginForm')->name('admin.login.form');
     Route::post('/admin/login', 'authenticate')->name('admin.login');
 });
 
-// Notifications (US312, US313, US314)
+// Notifications 
 Route::middleware('auth')->prefix('notifications')->name('notifications.')->group(function () {
     Route::get('/', [NotificationController::class, 'index'])->name('index');
     Route::post('/{id}/read', [NotificationController::class, 'markAsRead'])->name('read');
@@ -195,7 +183,7 @@ Route::middleware('auth')->prefix('notifications')->name('notifications.')->grou
     Route::get('/recent', [NotificationController::class, 'getRecent'])->name('recent');
 });
 
-// Admin Routes (protected by IsAdmin middleware)
+// Admin Routes
 Route::middleware('isAdmin')->prefix('admin')->name('admin.')->group(function () {
     Route::controller(AdminController::class)->group(function () {
         Route::get('/dashboard', 'dashboard')->name('dashboard');
@@ -206,6 +194,10 @@ Route::middleware('isAdmin')->prefix('admin')->name('admin.')->group(function ()
         Route::get('/customers/{id}/edit', 'editCustomer')->name('customers.edit');
         Route::put('/customers/{id}', 'updateCustomer')->name('customers.update');
         Route::post('/customers/{id}/toggle-block', 'toggleBlock')->name('customers.toggleBlock');
+        
+        // Review moderation routes
+        Route::get('/reviews', 'listReviews')->name('reviews.index');
+        Route::delete('/reviews/{reviewId}', 'deleteReview')->name('reviews.delete');
     });
     
     // Product Management

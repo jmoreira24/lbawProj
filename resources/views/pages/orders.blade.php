@@ -8,9 +8,7 @@
 
 @section('content')
 <div class="container my-4 wide-container">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h4 class="fw-bold mb-0">Purchase History</h4>
-    </div>
+    <h4 class="fw-bold mb-4">Purchase History</h4>
 
     @if(session('success'))
         <div class="alert alert-success">{{ session('success') }}</div>
@@ -19,8 +17,8 @@
     @if(count($orders) === 0)
         <div class="alert alert-info">You haven't placed any orders yet. <a href="{{ route('products.index') }}">Start shopping</a></div>
     @else
-        <div class="table-responsive">
-            <table class="table table-striped">
+        <div class="table-responsive" style="border-radius: 0.375rem; overflow: hidden;">
+            <table class="table table-hover mb-0">
                 <thead>
                     <tr>
                         <th class="text-center">Order ID</th>
@@ -50,7 +48,7 @@
                             <td class="text-center">{{ $order->orderItems->count() }} item(s)</td>
                             <td class="text-center">€{{ number_format($order->total_price, 2) }}</td>
                             <td class="text-center">
-                                <a href="#" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#orderModal{{ $order->id }}">
+                                <a href="#" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#orderModal{{ $order->id }}">
                                     View Details
                                 </a>
                             </td>
@@ -58,6 +56,10 @@
                     @endforeach
                 </tbody>
             </table>
+        </div>
+
+        <div class="text-end mt-4">
+            <a href="{{ route('products.index') }}" class="btn btn-primary">Continue Shopping</a>
         </div>
 
         @foreach($orders as $order)

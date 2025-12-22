@@ -13,7 +13,7 @@ class Review extends Model
     protected $fillable = ['rating', 'content', 'creation_date', 'customer_id', 'product_id'];
 
     protected $casts = [
-        'creation_date' => 'date',
+        'creation_date' => 'datetime',
         'rating' => 'integer',
     ];
 

@@ -1,4 +1,4 @@
-@forelse($product->reviews()->orderBy('creation_date', 'desc')->paginate(5) as $review)
+@forelse($reviews as $review)
     <div class="card mb-3 p-4 review-item">
         <div class="d-flex justify-content-between align-items-start mb-2">
             <div>
@@ -17,14 +17,48 @@
             
             @auth
                 @if(Auth::user()->id === $review->customer_id)
-                    <div class="btn-group" role="group">
-                        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#editReview{{ $review->id }}">Edit</button>
-                        <form method="POST" action="{{ route('reviews.delete', $review->id) }}" style="display: inline;">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
-                        </form>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-primary" data-bs-toggle="collapse" data-bs-target="#editReview{{ $review->id }}">Edit</button>
+                        <button type="button" class="btn btn-sm btn-danger" onclick="deleteReview({{ $review->id }}, {{ $product->id }})">Delete</button>
                     </div>
+                    
+                    <script>
+                    function deleteReview(reviewId, productId) {
+                        const form = document.createElement('form');
+                        form.method = 'POST';
+                        form.action = '/reviews/' + reviewId;
+                        
+                        const csrfField = document.createElement('input');
+                        csrfField.type = 'hidden';
+                        csrfField.name = '_token';
+                        csrfField.value = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+                        
+                        const methodField = document.createElement('input');
+                        methodField.type = 'hidden';
+                        methodField.name = '_method';
+                        methodField.value = 'DELETE';
+                        
+                        form.appendChild(csrfField);
+                        form.appendChild(methodField);
+                        
+                        fetch(form.action, {
+                            method: 'POST',
+                            body: new FormData(form),
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': csrfField.value
+                            }
+                        })
+                        .then(response => {
+                            if (response.ok) {
+                                loadReviews(productId, 1);
+                            } else {
+                                console.error('Delete failed');
+                            }
+                        })
+                        .catch(error => console.error('Delete error:', error));
+                    }
+                    </script>
                 @endif
             @endauth
         </div>

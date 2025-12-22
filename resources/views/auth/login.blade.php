@@ -5,7 +5,7 @@
 @section('content')
 <div class="container my-5">
     <div class="row justify-content-center">
-        <div class="col-md-5 col-lg-4 card shadow-sm p-5">
+        <div class="col-md-7 col-lg-6 card shadow-sm p-5">
         <h3 class="text-center mb-4">Login</h3>
         <form method="POST" action="{{ route('login') }}">
             @csrf

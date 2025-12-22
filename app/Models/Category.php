@@ -13,7 +13,6 @@ class Category extends Model
     
     protected $fillable = ['name'];
     
-    // Get all products in category.
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);

@@ -122,6 +122,44 @@ function showEmptyCart() {
   }
 }
 
+// Function to delete review from inline form without confirmation
+function deleteReviewFromForm(reviewId) {
+  const csrf = getCsrfToken();
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = '/reviews/' + reviewId;
+  
+  const csrfField = document.createElement('input');
+  csrfField.type = 'hidden';
+  csrfField.name = '_token';
+  csrfField.value = csrf;
+  
+  const methodField = document.createElement('input');
+  methodField.type = 'hidden';
+  methodField.name = '_method';
+  methodField.value = 'DELETE';
+  
+  form.appendChild(csrfField);
+  form.appendChild(methodField);
+  
+  fetch(form.action, {
+    method: 'POST',
+    body: new FormData(form),
+    headers: {
+      'Accept': 'application/json',
+      'X-CSRF-TOKEN': csrf
+    }
+  })
+  .then(response => {
+    if (response.ok) {
+      // Review deleted successfully - just reload the page
+      location.reload();
+    } else {
+      console.error('Delete failed');
+    }
+  })
+  .catch(error => console.error('Delete error:', error));
+}
 
 function initSearchForm() {
   const searchInput = document.getElementById('headerSearchInput');
@@ -222,6 +260,8 @@ function initProductDetailPage() {
     }
     
     const formData = new URLSearchParams(new FormData(form));
+    const productId = formData.get('product_id');
+    
     fetch(form.action, {
       method: 'POST',
       headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
@@ -234,6 +274,9 @@ function initProductDetailPage() {
         msgEl.className += ' alert-success';
         msgEl.textContent = data.message || 'Added to cart';
         updateCartBadge();
+        
+        // Update stock display without page refresh
+        updateStockDisplay(productId);
       } else {
         msgEl.className += ' alert-danger';
         msgEl.textContent = data.message || 'Could not add to cart';
@@ -250,6 +293,40 @@ function initProductDetailPage() {
       setTimeout(() => { msgEl.remove(); }, 2500);
     });
   });
+}
+
+/**
+ * Fetch updated stock level from server and update the display
+ */
+function updateStockDisplay(productId) {
+  fetch(`/products/${productId}/stock`, {
+    method: 'GET',
+    headers: { 'Accept': 'application/json' }
+  })
+  .then(r => r.json())
+  .then(data => {
+    const stockDisplay = document.getElementById('stock-display');
+    if (!stockDisplay) return;
+    
+    if (data.in_stock) {
+      stockDisplay.innerHTML = `<p class="text-success fw-bold"><span id="stock-count">${data.stock}</span> in stock</p>`;
+    } else {
+      stockDisplay.innerHTML = '<p class="text-danger fw-bold">Out of stock</p>';
+      
+      // Disable add to cart button
+      const addBtn = document.getElementById('add-to-cart-btn');
+      if (addBtn) {
+        addBtn.disabled = true;
+      }
+    }
+    
+    // Update quantity input max attribute
+    const quantityInput = document.querySelector('.quantity-input');
+    if (quantityInput && data.stock > 0) {
+      quantityInput.max = data.stock;
+    }
+  })
+  .catch(err => console.error('Failed to update stock:', err));
 }
 
 function initAdminSearch() {
@@ -366,6 +443,131 @@ function initAdminSearch() {
   attachToggleBlockListeners();
 }
 
+function initAdminReviewSearch() {
+  const searchInput = document.getElementById('reviewSearchInput');
+  const csrf = getCsrfToken();
+
+  if (!searchInput) return;
+
+  function performSearch() {
+    const query = searchInput.value.trim();
+
+    const params = new URLSearchParams();
+    if (query) params.append('search', query);
+
+    fetch(`/admin/reviews?${params.toString()}`, {
+      headers: { 'Accept': 'application/json' }
+    })
+    .then(r => r.json())
+    .then(data => {
+      const tableBody = document.getElementById('reviewsTableBody');
+      if (data.reviews && data.reviews.length > 0) {
+        tableBody.innerHTML = data.reviews.map(review => `
+          <tr>
+            <td class="text-center">${review.product.name}</td>
+            <td class="text-center">${review.customer.name}</td>
+            <td class="text-center">
+              <span class="badge" style="background-color: #e8e8e8; color: #666 !important; font-weight: bold;">
+                ${Array(review.rating).fill('★').join('')}
+                <strong>${review.rating}/5</strong>
+              </span>
+            </td>
+            <td class="text-center">
+              ${review.content.substring(0, 50)}${review.content.length > 50 ? '...' : ''}
+            </td>
+            <td class="text-center">${new Date(review.creation_date).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: '2-digit' })}</td>
+            <td class="text-center">
+              <div class="action-buttons-group">
+                <button 
+                  type="button" 
+                  class="btn btn-sm btn-primary view-review-btn" 
+                  data-review-id="${review.id}"
+                  data-review-content="${review.content}"
+                  data-review-rating="${review.rating}"
+                  data-customer-name="${review.customer.name}"
+                  data-product-name="${review.product.name}"
+                  data-creation-date="${new Date(review.creation_date).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' })}"
+                >
+                  View
+                </button>
+                <form action="/admin/reviews/${review.id}" method="POST" class="inline-form delete-review-form">
+                  <input type="hidden" name="_token" value="${csrf}">
+                  <input type="hidden" name="_method" value="DELETE">
+                  <button type="submit" class="btn btn-sm btn-danger delete-review-btn" data-review-id="${review.id}">
+                    Delete
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+        attachViewReviewListeners();
+      } else {
+        tableBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted p-4">No reviews found.</td></tr>';
+      }
+    })
+    .catch(console.error);
+  }
+
+  function attachViewReviewListeners() {
+    const viewButtons = document.querySelectorAll('.view-review-btn');
+    viewButtons.forEach(btn => {
+      btn.addEventListener('click', function() {
+        const content = this.dataset.reviewContent;
+        const rating = this.dataset.reviewRating;
+        const customerName = this.dataset.customerName;
+        const productName = this.dataset.productName;
+        const creationDate = this.dataset.creationDate;
+        
+        const modalContent = document.getElementById('reviewModalContent');
+        modalContent.innerHTML = `
+          <div style="margin-bottom: 15px;">
+            <strong>Product:</strong><br>${productName}
+          </div>
+          <div style="margin-bottom: 15px;">
+            <strong>Customer:</strong><br>${customerName}
+          </div>
+          <div style="margin-bottom: 15px;">
+            <strong>Rating:</strong><br>${rating}/5
+          </div>
+          <div style="margin-bottom: 15px;">
+            <strong>Date:</strong><br>${creationDate}
+          </div>
+          <div style="margin-bottom: 15px;">
+            <strong>Review:</strong><br><div style="background: #f5f5f5; padding: 10px; border-radius: 4px; margin-top: 8px;">${content}</div>
+          </div>
+        `;
+        openReviewModal();
+      });
+    });
+  }
+
+  searchInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      performSearch();
+    }
+  });
+
+  let searchTimeout;
+  searchInput.addEventListener('input', () => {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => {
+      performSearch();
+    }, 300);
+  });
+
+  attachViewReviewListeners();
+}
+
+function openReviewModal() {
+  document.getElementById('reviewModal').style.display = 'block';
+}
+
+function closeReviewModal() {
+  document.getElementById('reviewModal').style.display = 'none';
+}
+
 function initReviewForm() {
   const reviewForm = document.getElementById('reviewFormElement');
   if (!reviewForm) return; // Not on product page with review form
@@ -436,13 +638,9 @@ function initReviewForm() {
                   <small class="text-muted">${new Date(data.review.creation_date).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: '2-digit' })}</small>
                 </div>
                 
-                <div class="btn-group" role="group">
-                  <button class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#editReview${data.review.id}">Edit</button>
-                  <form method="POST" action="/reviews/${data.review.id}" style="display: inline;">
-                    <input type="hidden" name="_token" value="${csrf}">
-                    <input type="hidden" name="_method" value="DELETE">
-                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?')">Delete</button>
-                  </form>
+                <div class="d-flex gap-2">
+                  <button class="btn btn-sm btn-primary" data-bs-toggle="collapse" data-bs-target="#editReview${data.review.id}">Edit</button>
+                  <button type="button" class="btn btn-sm btn-danger" onclick="deleteReviewFromForm(${data.review.id})">Delete</button>
                 </div>
               </div>
               
@@ -633,9 +831,15 @@ document.addEventListener('DOMContentLoaded', () => {
   initCartPage();
   initProductDetailPage();
   initAdminSearch();
+  initAdminReviewSearch();
   initReviewForm();
   initInlineEditForms(); // Sets up event delegation
   initDeleteReviewButtons();
+  initCategoryFilter();
+  
+  // Attach pagination handlers on initial page load
+  const currentCategory = new URLSearchParams(window.location.search).get('category') || '';
+  attachPaginationHandlers(currentCategory);
   
   // Update cart badge immediately on page load
   updateCartBadge();
@@ -712,4 +916,66 @@ document.querySelectorAll('.wishlist-btn').forEach(btn => {
     });
 });
 
+// Category filtering with AJAX
+function initCategoryFilter() {
+    const categoryLinks = document.querySelectorAll('.category-link');
+    
+    if (categoryLinks.length === 0) return;
+    
+    categoryLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const categoryId = this.getAttribute('data-category');
+            loadProductsWithCategory(categoryId);
+        });
+    });
+}
 
+function loadProductsWithCategory(categoryId, page = 1) {
+    document.querySelectorAll('#categoryList .list-group-item').forEach(item => {
+        item.classList.remove('active');
+    });
+    if (categoryId) {
+        const link = document.querySelector(`.category-link[data-category="${categoryId}"]`);
+        if (link) link.closest('.list-group-item').classList.add('active');
+    } else {
+        const link = document.querySelector('.category-link[data-category=""]');
+        if (link) link.closest('.list-group-item').classList.add('active');
+    }
+    
+    const url = new URL(window.location.origin + '/products');
+    if (categoryId) {
+        url.searchParams.append('category', categoryId);
+    }
+    if (page > 1) {
+        url.searchParams.append('page', page);
+    }
+    url.searchParams.append('ajax', '1');
+    
+    fetch(url.toString(), {
+        headers: { 'Accept': 'application/json' }
+    })
+    .then(response => response.json())
+    .then(data => {
+        const productsContainer = document.getElementById('productsContainer');
+        productsContainer.innerHTML = data.products;
+        const paginationContainer = document.getElementById('paginationContainer');
+        paginationContainer.innerHTML = data.pagination;
+        attachPaginationHandlers(categoryId);
+        const cleanUrl = url.toString().replace('&ajax=1', '').replace('?ajax=1', '');
+        window.history.pushState({category: categoryId, page: page}, '', cleanUrl);
+    })
+    .catch(error => console.error('Product filter error:', error));
+}
+
+function attachPaginationHandlers(categoryId) {
+    const paginationLinks = document.querySelectorAll('#paginationContainer .page-link');
+    paginationLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const url = new URL(this.href);
+            const page = url.searchParams.get('page') || 1;
+            loadProductsWithCategory(categoryId, page);
+        });
+    });
+}

@@ -4,17 +4,7 @@
 
 @section('content')
 <div class="container-fluid admin-container">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="fw-bold mb-0">Product Management</h2>
-        <div class="d-flex gap-2">
-            <a href="{{ route('admin.categories.create') }}" class="btn btn-secondary">
-                <i class="bi bi-tags me-1"></i> Add New Category
-            </a>
-            <a href="{{ route('admin.products.create') }}" class="btn btn-success">
-                <i class="bi bi-plus-circle me-1"></i> Add New Product
-            </a>
-        </div>
-    </div>
+    <h2 class="fw-bold mb-4">Product Management</h2>
 
     <!-- Search and Filter Form -->
     <div class="card">
@@ -78,7 +68,7 @@
                                 </td>
                                 <td class="text-center">{{ $product->creation_date->format('d M Y') }}</td>
                                 <td class="text-center">
-                                    <div class="btn-group" role="group">
+                                    <div class="d-flex gap-2 justify-content-center">
                                         <a href="{{ route('admin.products.edit', $product->id) }}" class="btn btn-sm btn-primary">
                                             <i class="bi bi-pencil"></i> Edit
                                         </a>
@@ -95,9 +85,21 @@
                 </table>
             </div>
 
-            <!-- Pagination -->
+            <!-- Pagination and Buttons -->
             <div class="card-footer" id="paginationContainer">
-                {{ $products->links() }}
+                <div class="d-flex justify-content-between align-items-center">
+                    <nav aria-label="Page navigation" class="mt-3">
+                        {{ $products->links() }}
+                    </nav>
+                    <div class="d-flex gap-2">
+                        <a href="{{ route('admin.products.create') }}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle me-1"></i> Add New Product
+                        </a>
+                        <a href="{{ route('admin.categories.create') }}" class="btn btn-primary">
+                            <i class="bi bi-tags me-1"></i> Add New Category
+                        </a>
+                    </div>
+                </div>
             </div>
         @else
             <div class="card-body">

@@ -17,7 +17,6 @@ class CustomerNotificationEvent implements ShouldBroadcast
     public $type;
     public $customerId;
 
-    // Create a new event instance
     public function __construct(int $customerId, int $notificationId, string $message, string $type)
     {
         $this->customerId = $customerId;
@@ -26,7 +25,6 @@ class CustomerNotificationEvent implements ShouldBroadcast
         $this->type = $type;
     }
 
-    // Channels the event should broadcast on
     public function broadcastOn(): array
     {
         return [
@@ -34,13 +32,11 @@ class CustomerNotificationEvent implements ShouldBroadcast
         ];
     }
 
-    // Event's broadcast name
     public function broadcastAs(): string
     {
         return 'notification.new';
     }
 
-    // Data to broadcast with the event
     public function broadcastWith(): array
     {
         return [
