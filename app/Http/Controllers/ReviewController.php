@@ -11,7 +11,6 @@ class ReviewController extends Controller
 {
     private function validateReviewEligibility($customer, $productId): ?string
     {
-        // Check if customer has already reviewed this product
         $existingReview = Review::where('customer_id', $customer->id)
             ->where('product_id', $productId)
             ->first();
@@ -20,7 +19,6 @@ class ReviewController extends Controller
             return 'You have already reviewed this product.';
         }
 
-        // Check if customer has purchased this product
         $hasPurchased = $customer->orders()
             ->whereHas('orderItems', function ($query) use ($productId) {
                 $query->where('product_id', $productId);

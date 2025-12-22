@@ -15,7 +15,6 @@
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" defer></script>
         <script src="{{ asset('js/app.js') }}" defer></script>
         
-        {{-- Pusher for real-time notifications --}}
         @auth
         <script src="https://js.pusher.com/8.2.0/pusher.min.js" defer></script>
         <script src="{{ asset('js/notifications.js') }}" defer></script>
@@ -36,7 +35,6 @@
 
                 <div class="d-flex gap-3 align-items-center">
                     @auth
-                        {{-- Notification Bell --}}
                         @php
                             $unreadCount = \App\Models\Notification::where('customer_id', Auth::id())
                                 ->where('is_read', false)

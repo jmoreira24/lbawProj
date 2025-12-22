@@ -26,16 +26,13 @@ class LoginController extends Controller
             'password' => ['required'],
         ]);
  
-        // Try as admin first
         if (Auth::guard('admin')->attempt($credentials, $request->filled('remember'))) {
             return redirect()->intended(route('admin.dashboard'));
         }
 
-        // Try as customer
         if (Auth::attempt($credentials, $request->filled('remember'))) {
             $user = Auth::user();
             
-            // Check if customer is blocked
             if ($user->is_blocked) {
                 Auth::logout();
                 return back()->withErrors([
@@ -46,7 +43,6 @@ class LoginController extends Controller
             return redirect()->intended(route('products.index'));
         }
  
-        // Return with error message.
         return back()->withErrors([
             'email' => 'Invalid credentials',
         ])->onlyInput('email');

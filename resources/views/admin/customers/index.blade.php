@@ -107,7 +107,6 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Handle toggle block forms
     document.querySelectorAll('.toggle-block-form').forEach(form => {
         form.addEventListener('submit', function(e) {
             e.preventDefault();
@@ -126,7 +125,6 @@ document.addEventListener('DOMContentLoaded', function() {
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    // Update status badge
                     const statusCell = row.querySelector('td:nth-child(5)');
                     if (data.customer.is_blocked) {
                         statusCell.innerHTML = '<span class="badge bg-danger">Blocked</span>';
@@ -134,7 +132,6 @@ document.addEventListener('DOMContentLoaded', function() {
                         statusCell.innerHTML = '<span class="badge bg-success">Active</span>';
                     }
                     
-                    // Update button
                     const button = form.querySelector('button[type="submit"]');
                     if (data.customer.is_blocked) {
                         button.className = 'btn btn-sm btn-outline-success';
@@ -144,7 +141,6 @@ document.addEventListener('DOMContentLoaded', function() {
                         button.textContent = 'Block';
                     }
                     
-                    // Show success message
                     const container = document.querySelector('.admin-container');
                     const alert = document.createElement('div');
                     alert.className = 'alert alert-success alert-dismissible fade show';
@@ -154,7 +150,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     `;
                     container.insertBefore(alert, container.firstChild);
                     
-                    // Auto dismiss after 3 seconds
                     setTimeout(() => {
                         alert.remove();
                     }, 3000);

@@ -19,7 +19,6 @@
     </head>
     <body>
         <main>
-            <!-- Same Header as Main App -->
             <header class="d-flex align-items-center justify-content-between p-3 border-bottom">
                 <h1><a href="{{ route('admin.dashboard') }}">TechFlow</a></h1>
 
@@ -69,7 +68,6 @@
                 @yield('content')
             </section>
 
-            <!-- Review Modal -->
             <div id="reviewModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000;">
                 <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border-radius: 8px; width: 90%; max-width: 500px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">

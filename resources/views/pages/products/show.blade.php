@@ -154,14 +154,12 @@ function initReviewForm(productId) {
                 });
                 
                 if (response.ok) {
-                    // Reset form and close collapse
                     reviewForm.reset();
                     const collapse = document.getElementById('reviewForm');
                     if (collapse) {
                         collapse.classList.remove('show');
                     }
                     
-                    // Reload reviews starting from page 1
                     loadReviews(productId, 1);
                 } else {
                     const errors = await response.json();

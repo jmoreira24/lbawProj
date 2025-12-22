@@ -48,13 +48,11 @@ class Customer extends Authenticatable
         return $query->where('is_blocked', true);
     }
 
-    // Get orders for customer.
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
     }
 
-    // Get reviews by customer.
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class);

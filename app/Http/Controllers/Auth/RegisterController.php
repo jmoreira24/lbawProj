@@ -23,7 +23,6 @@ class RegisterController extends Controller
 
     public function register(Request $request)
     {
-        // Rules for validation
         $request->validate([
             'name' => 'required|string|max:250',
             'email' => 'required|email|max:250|unique:customer,email',
@@ -38,15 +37,11 @@ class RegisterController extends Controller
 
         Auth::login($customer);
 
-        // Merge session cart with customer's cart
         $this->mergeSessionCartWithCustomer($request, $customer);
 
         return redirect()->route('products.index');
     }
 
-    /**
-     * Merge session cart items into customer's shopping cart
-     */
     private function mergeSessionCartWithCustomer(Request $request, Customer $customer)
     {
         $sessionCart = $request->session()->get('cart', []);

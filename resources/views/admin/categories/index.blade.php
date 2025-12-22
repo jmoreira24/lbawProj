@@ -130,7 +130,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
     const categoryHasProductsAlert = document.getElementById('categoryHasProducts');
     
-    // Search functionality
     const searchInput = document.getElementById('categorySearchInput');
     let searchTimeout;
     
@@ -150,7 +149,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 500);
     });
     
-    // Delete category buttons
     document.querySelectorAll('.delete-category-btn').forEach(button => {
         button.addEventListener('click', function() {
             categoryIdToDelete = this.dataset.categoryId;
@@ -172,7 +170,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
     
-    // Confirm delete
     confirmDeleteBtn.addEventListener('click', function() {
         if (!categoryIdToDelete) return;
         
@@ -187,7 +184,6 @@ document.addEventListener('DOMContentLoaded', function() {
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                // Remove row from table
                 const row = document.getElementById(`category-row-${categoryIdToDelete}`);
                 if (row) {
                     row.remove();
@@ -195,7 +191,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 
                 deleteModal.hide();
                 
-                // Show success message
                 const alertDiv = document.createElement('div');
                 alertDiv.className = 'alert alert-success alert-dismissible fade show';
                 alertDiv.role = 'alert';
@@ -208,7 +203,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     document.querySelector('.admin-container').firstChild.nextSibling
                 );
                 
-                // Reload page to update counts
                 setTimeout(() => window.location.reload(), 1500);
             } else {
                 alert(data.message || 'Error deleting category');
