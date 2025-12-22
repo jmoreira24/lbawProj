@@ -21,6 +21,15 @@
                 </ul>
             </div>
 
+            </div class="col-md-3">
+                <ul class="list-unstyled">
+                    <li>
+                        <a href="{{ route('features') }}" class="text-white text-decoration-none">
+                            Main Features
+                        </a>
+                    </li>
+                </ul>
+            </div>
         <hr class="bg-secondary my-3">
         
         <div class="row">
