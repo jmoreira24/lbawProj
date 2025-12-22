@@ -28,9 +28,41 @@
                     <a class="btn btn-outline-light" href="{{ route('logout') }}">Logout</a>
                 </div>
             </header>
+
+            <!-- Admin Navigation Menu -->
+            <nav class="navbar navbar-expand-lg navbar-light bg-light mb-4">
+                <div class="container-fluid">
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbar">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="adminNavbar">
+                        <ul class="navbar-nav me-auto">
+                            <li class="nav-item">
+                                <a class="nav-link {{ Route::is('admin.customers.index') ? 'active' : '' }}" href="{{ route('admin.customers.index') }}">Customers</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ Route::is('admin.reviews.index') ? 'active' : '' }}" href="{{ route('admin.reviews.index') }}">Review Moderation</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+
             <section id="content" class="container py-4">
                 @yield('content')
             </section>
+
+            <!-- Review Modal -->
+            <div id="reviewModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000;">
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border-radius: 8px; width: 90%; max-width: 500px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h5 style="margin: 0;">Review Details</h5>
+                        <button onclick="closeReviewModal()" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #666;">×</button>
+                    </div>
+                    <div id="reviewModalContent" style="max-height: 400px; overflow-y: auto;">
+                    </div>
+                </div>
+            </div>
         </main>
     </body>
 </html>

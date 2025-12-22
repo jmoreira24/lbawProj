@@ -366,6 +366,131 @@ function initAdminSearch() {
   attachToggleBlockListeners();
 }
 
+function initAdminReviewSearch() {
+  const searchInput = document.getElementById('reviewSearchInput');
+  const csrf = getCsrfToken();
+
+  if (!searchInput) return;
+
+  function performSearch() {
+    const query = searchInput.value.trim();
+
+    const params = new URLSearchParams();
+    if (query) params.append('search', query);
+
+    fetch(`/admin/reviews?${params.toString()}`, {
+      headers: { 'Accept': 'application/json' }
+    })
+    .then(r => r.json())
+    .then(data => {
+      const tableBody = document.getElementById('reviewsTableBody');
+      if (data.reviews && data.reviews.length > 0) {
+        tableBody.innerHTML = data.reviews.map(review => `
+          <tr>
+            <td class="text-center">${review.product.name}</td>
+            <td class="text-center">${review.customer.name}</td>
+            <td class="text-center">
+              <span class="badge" style="background-color: #e8e8e8; color: #666 !important; font-weight: bold;">
+                ${Array(review.rating).fill('★').join('')}
+                <strong>${review.rating}/5</strong>
+              </span>
+            </td>
+            <td class="text-center">
+              ${review.content.substring(0, 50)}${review.content.length > 50 ? '...' : ''}
+            </td>
+            <td class="text-center">${new Date(review.creation_date).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: '2-digit' })}</td>
+            <td class="text-center">
+              <div class="action-buttons-group">
+                <button 
+                  type="button" 
+                  class="btn btn-sm btn-primary view-review-btn" 
+                  data-review-id="${review.id}"
+                  data-review-content="${review.content}"
+                  data-review-rating="${review.rating}"
+                  data-customer-name="${review.customer.name}"
+                  data-product-name="${review.product.name}"
+                  data-creation-date="${new Date(review.creation_date).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' })}"
+                >
+                  View
+                </button>
+                <form action="/admin/reviews/${review.id}" method="POST" class="inline-form delete-review-form">
+                  <input type="hidden" name="_token" value="${csrf}">
+                  <input type="hidden" name="_method" value="DELETE">
+                  <button type="submit" class="btn btn-sm btn-danger delete-review-btn" data-review-id="${review.id}">
+                    Delete
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+        attachViewReviewListeners();
+      } else {
+        tableBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted p-4">No reviews found.</td></tr>';
+      }
+    })
+    .catch(console.error);
+  }
+
+  function attachViewReviewListeners() {
+    const viewButtons = document.querySelectorAll('.view-review-btn');
+    viewButtons.forEach(btn => {
+      btn.addEventListener('click', function() {
+        const content = this.dataset.reviewContent;
+        const rating = this.dataset.reviewRating;
+        const customerName = this.dataset.customerName;
+        const productName = this.dataset.productName;
+        const creationDate = this.dataset.creationDate;
+        
+        const modalContent = document.getElementById('reviewModalContent');
+        modalContent.innerHTML = `
+          <div style="margin-bottom: 15px;">
+            <strong>Product:</strong><br>${productName}
+          </div>
+          <div style="margin-bottom: 15px;">
+            <strong>Customer:</strong><br>${customerName}
+          </div>
+          <div style="margin-bottom: 15px;">
+            <strong>Rating:</strong><br>${rating}/5
+          </div>
+          <div style="margin-bottom: 15px;">
+            <strong>Date:</strong><br>${creationDate}
+          </div>
+          <div style="margin-bottom: 15px;">
+            <strong>Review:</strong><br><div style="background: #f5f5f5; padding: 10px; border-radius: 4px; margin-top: 8px;">${content}</div>
+          </div>
+        `;
+        openReviewModal();
+      });
+    });
+  }
+
+  searchInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      performSearch();
+    }
+  });
+
+  let searchTimeout;
+  searchInput.addEventListener('input', () => {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => {
+      performSearch();
+    }, 300);
+  });
+
+  attachViewReviewListeners();
+}
+
+function openReviewModal() {
+  document.getElementById('reviewModal').style.display = 'block';
+}
+
+function closeReviewModal() {
+  document.getElementById('reviewModal').style.display = 'none';
+}
+
 function initReviewForm() {
   const reviewForm = document.getElementById('reviewFormElement');
   if (!reviewForm) return; // Not on product page with review form
@@ -633,6 +758,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initCartPage();
   initProductDetailPage();
   initAdminSearch();
+  initAdminReviewSearch();
   initReviewForm();
   initInlineEditForms(); // Sets up event delegation
   initDeleteReviewButtons();

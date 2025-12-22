@@ -148,5 +148,9 @@ Route::middleware('isAdmin')->prefix('admin')->name('admin.')->group(function ()
         Route::get('/customers/{id}/edit', 'editCustomer')->name('customers.edit');
         Route::put('/customers/{id}', 'updateCustomer')->name('customers.update');
         Route::post('/customers/{id}/toggle-block', 'toggleBlock')->name('customers.toggleBlock');
+        
+        // Review moderation routes (US62)
+        Route::get('/reviews', 'listReviews')->name('reviews.index');
+        Route::delete('/reviews/{reviewId}', 'deleteReview')->name('reviews.delete');
     });
 });

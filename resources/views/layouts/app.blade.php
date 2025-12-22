@@ -31,7 +31,7 @@
                 <div class="d-flex gap-3">
                     @auth
                         <div class="dropdown«">
-                            <button class="btn btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
                                 {{ Auth::user()->name }}
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end">
@@ -42,8 +42,8 @@
                             </ul>
                         </div>
                     @else
-                        <a class="btn btn-outline-light" href="{{ route('login') }}">Login</a>
-                        <a class="btn btn-outline-light" href="{{ route('register') }}">Register</a>
+                        <a class="btn btn-primary" href="{{ route('login') }}">Login</a>
+                        <a class="btn btn-primary" href="{{ route('register') }}">Register</a>
                     @endauth
 
                     @php
@@ -60,7 +60,7 @@
                         }
                     @endphp
 
-                    <a class="btn btn-outline-light" href="{{ route('cart.index') }}">
+                    <a class="btn btn-primary" href="{{ route('cart.index') }}">
                         Cart <span id="cart-count-badge" class="badge bg-light text-dark">{{ $cartCount }}</span>
                     </a>
                 </div>
