@@ -58,3 +58,70 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('.inline-form');
+    if (!form) {
+        return;
+    }
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const formData = new FormData(this);
+        const url = this.action;
+
+        fetch(url, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (!data.success) {
+                return;
+            }
+
+            const statusBadge = document.querySelector('.badge');
+            if (statusBadge) {
+                if (data.customer.is_blocked) {
+                    statusBadge.className = 'badge bg-danger';
+                    statusBadge.textContent = 'Blocked';
+                } else {
+                    statusBadge.className = 'badge bg-success';
+                    statusBadge.textContent = 'Active';
+                }
+            }
+
+            const button = this.querySelector('button[type="submit"]');
+            if (button) {
+                button.className = `btn btn-sm ${data.customer.is_blocked ? 'btn-outline-success' : 'btn-outline-danger'}`;
+                button.textContent = data.customer.is_blocked ? 'Unblock' : 'Block';
+            }
+
+            const container = document.querySelector('.centered-container');
+            if (container) {
+                const alert = document.createElement('div');
+                alert.className = 'alert alert-success alert-dismissible fade show';
+                alert.innerHTML = `
+                    ${data.message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                container.insertBefore(alert, container.firstChild);
+
+                setTimeout(() => {
+                    alert.remove();
+                }, 3000);
+            }
+        })
+        .catch(() => {
+            alert('An error occurred while updating the customer status.');
+        });
+    });
+});
+</script>
+@endpush
