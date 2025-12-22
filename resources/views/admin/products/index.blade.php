@@ -6,9 +6,14 @@
 <div class="container-fluid admin-container">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="fw-bold mb-0">Product Management</h2>
-        <a href="{{ route('admin.products.create') }}" class="btn btn-success">
-            <i class="bi bi-plus-circle me-1"></i> Add New Product
-        </a>
+        <div class="d-flex gap-2">
+            <a href="{{ route('admin.categories.create') }}" class="btn btn-secondary">
+                <i class="bi bi-tags me-1"></i> Add New Category
+            </a>
+            <a href="{{ route('admin.products.create') }}" class="btn btn-success">
+                <i class="bi bi-plus-circle me-1"></i> Add New Product
+            </a>
+        </div>
     </div>
 
     @if(session('success'))
