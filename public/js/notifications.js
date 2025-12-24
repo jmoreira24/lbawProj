@@ -1,44 +1,24 @@
 // Notifications functionality
 document.addEventListener('DOMContentLoaded', function() {
-    // Initialize Pusher if available
-    if (typeof Pusher !== 'undefined' && document.getElementById('notificationDropdown')) {
-        const pusher = new Pusher('{{ env("PUSHER_APP_KEY") }}', {
-            cluster: '{{ env("PUSHER_APP_CLUSTER", "eu") }}'
+    const notificationBtn = document.getElementById('notificationDropdown');
+    
+    if (notificationBtn) {
+        // Fetch notifications when clicking the notification button
+        notificationBtn.addEventListener('click', function() {
+            updateNotificationBadge();
+            loadRecentNotifications();
         });
 
-        const channel = pusher.subscribe('customer.{{ Auth::id() }}');
-        
-        channel.bind('.notification.new', function(data) {
-            console.log('New notification:', data);
-            showNotificationToast(data.message);
+        // Also load on dropdown show (Bootstrap event)
+        notificationBtn.addEventListener('show.bs.dropdown', function() {
             updateNotificationBadge();
             loadRecentNotifications();
         });
     }
 
-    // Load recent notifications on dropdown open
-    document.getElementById('notificationDropdown')?.addEventListener('show.bs.dropdown', function() {
-        loadRecentNotifications();
-    });
-
-    // Initial load + update badge
+    // Initial badge update on page load
     updateNotificationBadge();
-    loadRecentNotifications();
 });
-
-function showNotificationToast(message) {
-    const container = document.getElementById('global-message-container');
-    const toast = document.createElement('div');
-    toast.className = 'alert alert-info alert-dismissible fade show position-fixed';
-    toast.style.cssText = 'top: 80px; right: 20px; z-index: 9999; max-width: 350px;';
-    toast.innerHTML = `
-        <strong>🔔 New Notification</strong><br>
-        ${message}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    `;
-    container.appendChild(toast);
-    setTimeout(() => toast.remove(), 5000);
-}
 
 function updateNotificationBadge() {
     fetch('/notifications/unread-count', { headers: { 'Accept': 'application/json' } })

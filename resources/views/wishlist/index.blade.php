@@ -10,19 +10,17 @@
         <div class="row">
             @foreach($items as $item)
                 <div class="col-md-3 mb-4">
-                    <div class="card h-100">
-                        <img src="{{ asset('storage/' . $item->product->image) }}" class="card-img-top" alt="{{ $item->product->name }}">
-                        <div class="card-body d-flex flex-column">
+                    <div class="card h-100 d-flex flex-column">
+                        <img src="{{ asset('storage/' . $item->product->image) }}" class="card-img-top" alt="{{ $item->product->name }}" style="height: 250px; object-fit: cover;">
+                        <div class="card-body d-flex flex-column flex-grow-1">
                             <h5 class="card-title">{{ $item->product->name }}</h5>
-                            <p class="card-text text-muted">{{ $item->product->description }}</p>
-                            <p class="card-text fw-bold mt-auto">{{ $item->product->price }}€</p>
-                            <div class="btn-group w-100" role="group">
-                                <form action="{{ route('wishlist.remove') }}" method="POST" class="w-100">
-                                    @csrf
-                                    <input type="hidden" name="product_id" value="{{ $item->product->id }}">
-                                    <button type="submit" class="btn btn-danger w-100">Remove</button>
-                                </form>
-                            </div>
+                            <p class="card-text text-muted flex-grow-1">{{ $item->product->description }}</p>
+                            <p class="card-text fw-bold mb-3">{{ $item->product->price }}€</p>
+                            <form action="{{ route('wishlist.remove') }}" method="POST" class="w-100">
+                                @csrf
+                                <input type="hidden" name="product_id" value="{{ $item->product->id }}">
+                                <button type="submit" class="btn btn-danger w-100">Remove</button>
+                            </form>
                         </div>
                     </div>
                 </div>

@@ -123,18 +123,7 @@
             </div>
         @endforeach
 
-        <div class="table-responsive">
-            <div class="table-container">
-                <div class="table-cell"></div>
-                <div class="table-cell"></div>
-                <div class="table-cell"></div>
-                <div class="table-cell"></div>
-                <div class="table-cell"></div>
-                <div class="table-cell">
-                    <a href="{{ route('products.index') }}" class="btn btn-success btn-sm">Continue Shopping</a>
-                </div>
-            </div>
-        </div>
+
     @endif
 </div>
 @endsection

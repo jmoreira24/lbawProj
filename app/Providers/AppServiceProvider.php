@@ -6,21 +6,14 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Pagination\Paginator;
 use App\Models\Review;
 use App\Models\Wishlist;
+use App\Models\Administrator;
 use App\Policies\ReviewPolicy;
 use App\Policies\WishlistPolicy;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Event;
-use App\Events\ProductAvailableNotification;
-use App\Listeners\NotifyWishlistCustomersOfAvailability;
+use Illuminate\Support\Facades\Auth;
 
 class AppServiceProvider extends ServiceProvider
 {
-    protected $listen = [
-        ProductAvailableNotification::class => [
-            NotifyWishlistCustomersOfAvailability::class,
-        ],
-    ];
-
     public function register(): void
     {
     }
@@ -32,9 +25,10 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Review::class, ReviewPolicy::class);
         Gate::policy(Wishlist::class, WishlistPolicy::class);
 
-        Event::listen(
-            ProductAvailableNotification::class,
-            NotifyWishlistCustomersOfAvailability::class
-        );
+        // Admin authorization gate
+        Gate::define('admin-access', function () {
+            $user = Auth::guard('admin')->user();
+            return $user && $user instanceof Administrator;
+        });
     }
 }

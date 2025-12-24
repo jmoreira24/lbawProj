@@ -37,7 +37,7 @@
                     <form method="POST" action="{{ route('wishlist.remove') }}" class="mt-2">
                         @csrf
                         <input type="hidden" name="product_id" value="{{ $product->id }}">
-                        <button type="submit" class="btn btn-outline-danger btn-sm w-100">Remove</button>
+                        <button type="submit" class="btn btn-danger btn-sm w-100">Remove</button>
                     </form>
 
                 </div>

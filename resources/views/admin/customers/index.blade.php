@@ -75,6 +75,11 @@
                                                 {{ $customer->is_blocked ? 'Unblock' : 'Block' }}
                                             </button>
                                         </form>
+                                        <button type="button"
+                                                class="btn btn-sm btn-danger delete-customer-btn"
+                                                data-customer-id="{{ $customer->id }}">
+                                            Delete
+                                        </button>
                                     </div>
                                 </td>
                             </tr>
@@ -107,6 +112,7 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    // Toggle block functionality
     document.querySelectorAll('.toggle-block-form').forEach(form => {
         form.addEventListener('submit', function(e) {
             e.preventDefault();
@@ -140,24 +146,41 @@ document.addEventListener('DOMContentLoaded', function() {
                         button.className = 'btn btn-sm btn-danger';
                         button.textContent = 'Block';
                     }
-                    
-                    const container = document.querySelector('.admin-container');
-                    const alert = document.createElement('div');
-                    alert.className = 'alert alert-success alert-dismissible fade show';
-                    alert.innerHTML = `
-                        ${data.message}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    `;
-                    container.insertBefore(alert, container.firstChild);
-                    
-                    setTimeout(() => {
-                        alert.remove();
-                    }, 3000);
                 }
             })
             .catch(error => {
                 console.error('Error:', error);
-                alert('An error occurred while updating the customer status.');
+            });
+        });
+    });
+
+    // Delete customer functionality
+    document.querySelectorAll('.delete-customer-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const customerId = this.dataset.customerId;
+            const row = this.closest('tr');
+            
+            fetch(`/admin/customers/${customerId}`, {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    row.remove();
+                    
+                    const tableBody = document.getElementById('customersTableBody');
+                    if (tableBody && tableBody.children.length === 0) {
+                        tableBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted p-4">No customers found.</td></tr>';
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
             });
         });
     });

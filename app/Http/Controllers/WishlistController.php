@@ -27,12 +27,22 @@ class WishlistController extends Controller
     public function add(Request $request)
     {
         if (!Auth::check()) {
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => 'Not authenticated'], 401);
+            }
             return redirect()->route('login');
         }
 
-        $request->validate([
-            'product_id' => 'required|integer|exists:product,id'
-        ]);
+        try {
+            $validated = $request->validate([
+                'product_id' => 'required|integer|exists:product,id'
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => 'Invalid product'], 422);
+            }
+            return redirect()->back()->withErrors($e->errors());
+        }
 
         $customerId = Auth::id();
         $productId = $request->product_id;
@@ -50,18 +60,31 @@ class WishlistController extends Controller
             ]);
         }
 
+        if ($request->expectsJson()) {
+            return response()->json(['success' => true]);
+        }
         return redirect()->back()->with('success', 'Added to wishlist');
     }
 
     public function remove(Request $request)
     {
         if (!Auth::check()) {
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => 'Not authenticated'], 401);
+            }
             return redirect()->route('login');
         }
 
-        $request->validate([
-            'product_id' => 'required|integer|exists:product,id'
-        ]);
+        try {
+            $validated = $request->validate([
+                'product_id' => 'required|integer|exists:product,id'
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => 'Invalid product'], 422);
+            }
+            return redirect()->back()->withErrors($e->errors());
+        }
 
         $customerId = Auth::id();
         $productId = $request->product_id;
@@ -73,6 +96,9 @@ class WishlistController extends Controller
                 ->delete();
         }
 
+        if ($request->expectsJson()) {
+            return response()->json(['success' => true]);
+        }
         return redirect()->back()->with('success', 'Removed from wishlist');
     }
 
@@ -95,9 +121,13 @@ class WishlistController extends Controller
             return response()->json(['success' => false, 'message' => 'Not authenticated'], 401);
         }
 
-        $request->validate([
-            'product_id' => 'required|integer|exists:product,id'
-        ]);
+        try {
+            $validated = $request->validate([
+                'product_id' => 'required|integer|exists:product,id'
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json(['success' => false, 'message' => 'Invalid product ID'], 422);
+        }
 
         $customerId = Auth::id();
         $productId = $request->product_id;

@@ -4,18 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
-use App\Models\Administrator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
-class CustomerController extends Controller
+class AdminCustomerController extends Controller
 {
-    /**
-     * Display a list of customers with search and filter capabilities.
-     */
-    public function listCustomer(Request $request)
+    public function index(Request $request)
     {
         $query = Customer::query();
 
@@ -56,18 +51,12 @@ class CustomerController extends Controller
         return view('admin.customers.index', ['customers' => $customers]);
     }
 
-    /**
-     * Show the form for creating a new customer.
-     */
-    public function createCustomer()
+    public function create()
     {
         return view('admin.customers.create');
     }
 
-    /**
-     * Store a newly created customer in the database.
-     */
-    public function storeCustomer(Request $request)
+    public function store(Request $request)
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -85,28 +74,19 @@ class CustomerController extends Controller
         return redirect()->route('admin.customers.index');
     }
 
-    /**
-     * Display the specified customer.
-     */
-    public function showCustomer($id)
+    public function show($id)
     {
         $customer = Customer::findOrFail($id);
         return view('admin.customers.show', ['customer' => $customer]);
     }
 
-    /**
-     * Show the form for editing the specified customer.
-     */
-    public function editCustomer($id)
+    public function edit($id)
     {
         $customer = Customer::findOrFail($id);
         return view('admin.customers.edit', ['customer' => $customer]);
     }
 
-    /**
-     * Update the specified customer in storage.
-     */
-    public function updateCustomer(Request $request, $id)
+    public function update(Request $request, $id)
     {
         $customer = Customer::findOrFail($id);
 
@@ -117,7 +97,7 @@ class CustomerController extends Controller
             'image_url' => 'nullable|url',
         ]);
 
-        // Only update password if provided
+        // If not provided old one stays
         if (!empty($validated['password'])) {
             $validated['password'] = Hash::make($validated['password']);
         } else {
@@ -129,9 +109,6 @@ class CustomerController extends Controller
         return redirect()->route('admin.customers.index')->with('success', 'Customer updated successfully.');
     }
 
-    /**
-     * Toggle the block status of a customer.
-     */
     public function toggleBlock($id)
     {
         $customer = Customer::findOrFail($id);
@@ -145,5 +122,30 @@ class CustomerController extends Controller
             'customer' => $customer,
             'message' => "Customer has been {$status}."
         ]);
+    }
+
+    public function destroy(Request $request, $id)
+    {
+        $customer = Customer::findOrFail($id);
+        
+        \DB::table('order_item')
+            ->whereIn('order_id', function($query) use ($id) {
+                $query->select('id')->from('order')->where('customer_id', $id);
+            })
+            ->delete();
+        
+        \DB::table('order')->where('customer_id', $id)->delete();
+        
+        $customer->delete();
+
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Customer deleted successfully.'
+            ]);
+        }
+
+        return redirect()->route('admin.customers.index')
+            ->with('success', 'Customer deleted successfully.');
     }
 }

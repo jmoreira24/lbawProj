@@ -11,7 +11,16 @@ class LogoutController extends Controller
 {
     public function logout(Request $request)
     {
+        if (Auth::guard('admin')->check()) {
+            Auth::guard('admin')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+            return redirect()->route('products.index');
+        }
+
         Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
         return redirect()->route('products.index');
     }
 }

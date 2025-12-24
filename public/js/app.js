@@ -96,29 +96,49 @@ function initCartPage() {
       }).catch(console.error);
     });
   });
+
+  // Clear cart via AJAX
+  const clearForm = document.getElementById('cart-clear-form');
+  if (clearForm) {
+    clearForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      fetch(this.action, {
+        method: 'POST',
+        headers: {
+          'X-CSRF-TOKEN': csrf,
+          'Accept': 'application/json',
+        },
+        body: new URLSearchParams({ _token: csrf })
+      }).then(r => r.json()).then(data => {
+        if (data.success) {
+          updateCartBadge();
+          showEmptyCart();
+        }
+      }).catch(console.error);
+    });
+  }
 }
 
 function showEmptyCart() {
-  const tableContainer = document.querySelector('.table-responsive');
-  const buttonsContainer = document.querySelector('.d-flex.justify-content-end');
+  const cartTable = document.querySelector('.container.my-4 table.table');
+  const buttonsContainer = document.querySelector('.container.my-4 .d-flex.justify-content-end');
   
-  if (tableContainer) tableContainer.style.display = 'none';
-  if (buttonsContainer) buttonsContainer.style.display = 'none';
+  if (cartTable) cartTable.remove();
+  if (buttonsContainer) buttonsContainer.remove();
   
   const container = document.querySelector('.container.my-4');
+  const title = container.querySelector('h2.fw-bold');
+  
   let emptyMsg = container.querySelector('.alert-info');
   if (!emptyMsg) {
     emptyMsg = document.createElement('div');
     emptyMsg.className = 'alert alert-info';
     emptyMsg.textContent = 'Your cart is empty.';
-    const title = container.querySelector('h4.fw-bold');
-    if (title && title.nextElementSibling) {
-      title.nextElementSibling.insertAdjacentElement('afterend', emptyMsg);
-    } else if (title) {
+    if (title) {
       title.insertAdjacentElement('afterend', emptyMsg);
+    } else {
+      container.prepend(emptyMsg);
     }
-  } else {
-    emptyMsg.style.display = 'block';
   }
 }
 
@@ -502,6 +522,7 @@ function initAdminReviewSearch() {
           </tr>
         `).join('');
         attachViewReviewListeners();
+        attachDeleteReviewListeners();
       } else {
         tableBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted p-4">No reviews found.</td></tr>';
       }
@@ -558,6 +579,42 @@ function initAdminReviewSearch() {
   });
 
   attachViewReviewListeners();
+  attachDeleteReviewListeners();
+}
+
+// Handle admin review deletion via AJAX
+function attachDeleteReviewListeners() {
+  document.querySelectorAll('.delete-review-form').forEach(form => {
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const reviewId = this.querySelector('.delete-review-btn').dataset.reviewId;
+      const row = this.closest('tr');
+      const csrf = getCsrfToken();
+      
+      fetch(`/admin/reviews/${reviewId}`, {
+        method: 'DELETE',
+        headers: {
+          'X-CSRF-TOKEN': csrf,
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        }
+      })
+      .then(r => r.json())
+      .then(data => {
+        if (data.success) {
+          row.remove();
+          
+          // Check if table is now empty
+          const tableBody = document.getElementById('reviewsTableBody');
+          if (tableBody && tableBody.children.length === 0) {
+            tableBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted p-4">No reviews found.</td></tr>';
+          }
+        }
+      })
+      .catch(console.error);
+    });
+  });
 }
 
 function openReviewModal() {
@@ -863,57 +920,47 @@ window.addEventListener('pageshow', function(event) {
 });
 
 // wishlist toggle ajax
-document.querySelectorAll('.wishlist-btn').forEach(btn => {
-    /*
-    const initial = btn.dataset.inWishlist == 1;
+function initWishlistButtons() {
+    document.querySelectorAll('.wishlist-btn').forEach(btn => {
+        btn.addEventListener('click', function(e){
+            e.preventDefault();
 
-    if (initial) {
-        btn.classList.remove('btn-outline-primary');
-        btn.classList.add('btn-danger');
-        btn.textContent = 'Remove from Wishlist';
-    } else {
-        btn.classList.remove('btn-danger');
-        btn.classList.add('btn-outline-primary');
-        btn.
-        textContent = 'Add to Wishlist';
-    }
-    */
+            const pid = this.dataset.productId;
+            const csrf = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+            const isInWishlist = this.classList.contains('btn-danger');
+            const endpoint = isInWishlist ? '/wishlist/remove' : '/wishlist/add';
 
-    btn.addEventListener('click', function(e){
-        e.preventDefault();
-
-        const pid = this.dataset.productId;
-        const csrf = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-
-        fetch('/wishlist/toggle', {
-            method: 'POST',
-            headers: {
-                'X-CSRF-TOKEN': csrf,
-                'Accept': 'application/json',
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ product_id: pid })
-        })
-        .then(r => r.json())
-        .then(data => {
-            if (data.success) {
-                if (data.status === 'added') {
-                    btn.classList.remove('btn-outline-primary');
-                    btn.classList.add('btn-danger');
-                    btn.textContent = 'Remove from Wishlist';
-                    btn.dataset.inWishlist = 1;
-                } else {
-                    btn.classList.remove('btn-danger');
-                    btn.classList.add('btn-outline-primary');
-                    btn.textContent = 'Add to Wishlist';
-                    btn.dataset.inWishlist = 0;
+            fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': csrf,
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify({ product_id: parseInt(pid) })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    if (isInWishlist) {
+                        btn.classList.remove('btn-danger');
+                        btn.classList.add('btn-primary');
+                        btn.textContent = 'Add to Wishlist';
+                    } else {
+                        btn.classList.remove('btn-primary');
+                        btn.classList.add('btn-danger');
+                        btn.textContent = 'Remove from Wishlist';
+                    }
                 }
-            } else {
-                alert(data.message || 'Something went wrong.');
-            }
-        })
-        .catch(err => { console.error(err); alert('Something went wrong.'); });
+            })
+            .catch(err => { console.error(err); });
+        });
     });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    initWishlistButtons();
 });
 
 // Category filtering with AJAX
@@ -961,6 +1008,7 @@ function loadProductsWithCategory(categoryId, page = 1) {
         productsContainer.innerHTML = data.products;
         const paginationContainer = document.getElementById('paginationContainer');
         paginationContainer.innerHTML = data.pagination;
+        initWishlistButtons();
         attachPaginationHandlers(categoryId);
         const cleanUrl = url.toString().replace('&ajax=1', '').replace('?ajax=1', '');
         window.history.pushState({category: categoryId, page: page}, '', cleanUrl);

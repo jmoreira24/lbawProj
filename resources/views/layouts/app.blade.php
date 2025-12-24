@@ -16,7 +16,6 @@
         <script src="{{ asset('js/app.js') }}" defer></script>
         
         @auth
-        <script src="https://js.pusher.com/8.2.0/pusher.min.js" defer></script>
         <script src="{{ asset('js/notifications.js') }}" defer></script>
         @endauth
     </head>
@@ -82,6 +81,14 @@
                                 <li><a class="dropdown-item" href="{{ route('logout') }}">Logout</a></li>
                             </ul>
                         </div>
+
+                        @php
+                            $cartCount = \App\Http\Controllers\CartController::getCartCountForDisplay(request());
+                        @endphp
+
+                        <a class="btn btn-outline-light" href="{{ route('cart.index') }}">
+                            Cart <span id="cart-count-badge" class="badge bg-light text-dark">{{ $cartCount }}</span>
+                        </a>
                     @else
                         <div style="display: flex; gap: 0.75rem; align-items: center;">
                             <div style="display: flex; gap: 0.75rem;">

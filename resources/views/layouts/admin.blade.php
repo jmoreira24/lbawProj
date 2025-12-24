@@ -20,7 +20,7 @@
     <body>
         <main>
             <header class="d-flex align-items-center justify-content-between p-3 border-bottom">
-                <h1><a href="{{ route('admin.dashboard') }}">TechFlow</a></h1>
+                <h1><a href="{{ route('admin.dashboard') }}" class="text-white text-decoration-none">TechFlow</a></h1>
 
                 <nav class="d-flex align-items-center gap-3">
                     @php
@@ -47,7 +47,7 @@
                         Orders
                     </a>
                     <a href="{{ route('admin.reviews.index') }}" 
-                       class="btn btn-sm {{ $isReviewsPage ? 'btn-outline-light' : 'btn-link text-white text-decoration-none' }}">
+                       class="btn {{ $isReviewsPage ? 'btn-outline-light' : 'btn-link text-white text-decoration-none' }}">
                         Reviews
                     </a>
                 </nav>

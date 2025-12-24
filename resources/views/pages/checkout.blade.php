@@ -56,7 +56,7 @@
             </table>
         </div>
 
-        <form action="{{ route('checkout.place') }}" method="POST" class="mt-3">
+        <form action="{{ route('checkout.place') }}" method="POST" class="mt-2">
             @csrf
             
             <div class="row">

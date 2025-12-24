@@ -14,7 +14,12 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
-use App\Http\Controllers\AdminController;
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminCustomerController;
+use App\Http\Controllers\Admin\AdminProductController;
+use App\Http\Controllers\Admin\AdminCategoryController;
+use App\Http\Controllers\Admin\AdminOrderController;
+use App\Http\Controllers\Admin\AdminReviewController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\NotificationController;
 
@@ -165,7 +170,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
     Route::post('/wishlist/add', [WishlistController::class, 'add'])->name('wishlist.add');
     Route::post('/wishlist/remove', [WishlistController::class, 'remove'])->name('wishlist.remove');
-    Route::post('/wishlist/toggle', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
 });
 
 // Admin Authentication
@@ -185,44 +189,50 @@ Route::middleware('auth')->prefix('notifications')->name('notifications.')->grou
 
 // Admin Routes
 Route::middleware('isAdmin')->prefix('admin')->name('admin.')->group(function () {
-    Route::controller(AdminController::class)->group(function () {
-        Route::get('/dashboard', 'dashboard')->name('dashboard');
-        Route::get('/customers', 'listCustomer')->name('customers.index');
-        Route::get('/customers/create', 'createCustomer')->name('customers.create');
-        Route::post('/customers', 'storeCustomer')->name('customers.store');
-        Route::get('/customers/{id}', 'showCustomer')->name('customers.show');
-        Route::get('/customers/{id}/edit', 'editCustomer')->name('customers.edit');
-        Route::put('/customers/{id}', 'updateCustomer')->name('customers.update');
+    // Dashboard
+    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+    // Customer Management
+    Route::controller(AdminCustomerController::class)->group(function () {
+        Route::get('/customers', 'index')->name('customers.index');
+        Route::get('/customers/create', 'create')->name('customers.create');
+        Route::post('/customers', 'store')->name('customers.store');
+        Route::get('/customers/{id}', 'show')->name('customers.show');
+        Route::get('/customers/{id}/edit', 'edit')->name('customers.edit');
+        Route::put('/customers/{id}', 'update')->name('customers.update');
         Route::post('/customers/{id}/toggle-block', 'toggleBlock')->name('customers.toggleBlock');
-        
-        // Review moderation routes
-        Route::get('/reviews', 'listReviews')->name('reviews.index');
-        Route::delete('/reviews/{reviewId}', 'deleteReview')->name('reviews.delete');
+        Route::delete('/customers/{id}', 'destroy')->name('customers.destroy');
+    });
+
+    // Review Management
+    Route::controller(AdminReviewController::class)->group(function () {
+        Route::get('/reviews', 'index')->name('reviews.index');
+        Route::delete('/reviews/{reviewId}', 'destroy')->name('reviews.delete');
     });
     
     // Product Management
-    Route::controller(AdminController::class)->prefix('products')->name('products.')->group(function () {
-        Route::get('/', 'listProducts')->name('index');
-        Route::get('/create', 'createProduct')->name('create');
-        Route::post('/', 'storeProduct')->name('store');
-        Route::get('/{id}/edit', 'editProduct')->name('edit');
-        Route::put('/{id}', 'updateProduct')->name('update');
-        Route::delete('/{id}', 'destroyProduct')->name('destroy');
+    Route::controller(AdminProductController::class)->prefix('products')->name('products.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{id}/edit', 'edit')->name('edit');
+        Route::put('/{id}', 'update')->name('update');
+        Route::delete('/{id}', 'destroy')->name('destroy');
     });
     
     // Category Management
-    Route::controller(AdminController::class)->prefix('categories')->name('categories.')->group(function () {
-        Route::get('/', 'listCategories')->name('index');
-        Route::get('/create', 'createCategory')->name('create');
-        Route::post('/', 'storeCategory')->name('store');
-        Route::get('/{id}/edit', 'editCategory')->name('edit');
-        Route::put('/{id}', 'updateCategory')->name('update');
-        Route::delete('/{id}', 'destroyCategory')->name('destroy');
+    Route::controller(AdminCategoryController::class)->prefix('categories')->name('categories.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{id}/edit', 'edit')->name('edit');
+        Route::put('/{id}', 'update')->name('update');
+        Route::delete('/{id}', 'destroy')->name('destroy');
     });
 
     // Order Management
-    Route::controller(AdminController::class)->prefix('orders')->name('orders.')->group(function () {
-        Route::get('/', 'listOrders')->name('index');
-        Route::post('/{id}/status', 'updateOrderStatus')->name('updateStatus');
+    Route::controller(AdminOrderController::class)->prefix('orders')->name('orders.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/{id}/status', 'updateStatus')->name('updateStatus');
     });
 });

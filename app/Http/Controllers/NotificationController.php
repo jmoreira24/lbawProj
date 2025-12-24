@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Auth;
 class NotificationController extends Controller
 {
     /**
-     * US312, US313 - View notification list
+     * View notification list
      */
     public function index()
     {
@@ -22,7 +22,7 @@ class NotificationController extends Controller
     }
 
     /**
-     * US314 - Mark notification as read
+     * Mark notification as read
      */
     public function markAsRead(Request $request, $id)
     {

@@ -38,9 +38,8 @@
 
                         <p>{{ $product->description }}</p>
 
-                        <div class="mt-4 d-flex gap-2 align-items-start flex-wrap">
-
-                            <form id="add-to-cart-form" method="post" action="{{ route('cart.add') }}" class="d-flex gap-2 align-items-center flex-wrap">
+                        <div class="mt-4">
+                            <form id="add-to-cart-form" method="post" action="{{ route('cart.add') }}" class="d-flex gap-2 align-items-center mb-3">
                                 @csrf
                                 <input type="number" name="quantity" value="1" min="1" max="{{ $product->stock }}" class="form-control quantity-input" style="width: 80px;">
                                 <input type="hidden" name="product_id" value="{{ $product->id }}">
@@ -48,15 +47,18 @@
                             </form>
 
                             @auth
-                                <button class="btn {{ \App\Http\Controllers\WishlistController::isInWishlist($product->id) ? 'btn-danger' : 'btn-primary' }} wishlist-btn"
-                                        data-product-id="{{ $product->id }}"
-                                        data-in-wishlist="{{ \App\Http\Controllers\WishlistController::isInWishlist($product->id) ? 1 : 0 }}">
-                                    {{ \App\Http\Controllers\WishlistController::isInWishlist($product->id) ? 'Remove from Wishlist' : 'Add to Wishlist' }}
-                                </button>
+                                <div class="mb-3">
+                                    <button type="button" class="btn {{ \App\Http\Controllers\WishlistController::isInWishlist($product->id) ? 'btn-danger' : 'btn-primary' }} wishlist-btn"
+                                            data-product-id="{{ $product->id }}">
+                                        {{ \App\Http\Controllers\WishlistController::isInWishlist($product->id) ? 'Remove from Wishlist' : 'Add to Wishlist' }}
+                                    </button>
+                                </div>
                             @endauth
 
+                            <div>
+                                <a href="{{ route('products.index') }}" class="btn btn-link">Back to products</a>
+                            </div>
                         </div>
-                            <a href="{{ route('products.index') }}" class="btn btn-link my-2">Back to products</a>
                     </div>
                 </div>
             </div>

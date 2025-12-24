@@ -159,11 +159,7 @@ document.addEventListener('DOMContentLoaded', function() {
     document.querySelectorAll('.delete-product-btn').forEach(button => {
         button.addEventListener('click', function() {
             const productId = this.dataset.productId;
-            const productName = this.dataset.productName;
-            
-            if (confirm(`Are you sure you want to delete "${productName}"? This action cannot be undone.`)) {
-                deleteProduct(productId);
-            }
+            deleteProduct(productId);
         });
     });
 
@@ -176,24 +172,21 @@ document.addEventListener('DOMContentLoaded', function() {
                 'Content-Type': 'application/json'
             }
         })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                // Remove row from table
+        .then(response => response.json().then(data => ({ ok: response.ok, data })))
+        .then(({ ok, data }) => {
+            if (ok && data.success) {
                 const row = document.querySelector(`tr[data-product-id="${productId}"]`);
                 if (row) {
                     row.remove();
                 }
                 
-                // Show success message
                 showAlert('Product deleted successfully', 'success');
                 
-                // Reload page if no more products in table
                 if (document.querySelectorAll('#productsTableBody tr').length === 0) {
                     location.reload();
                 }
             } else {
-                showAlert('Error deleting product', 'danger');
+                showAlert(data.message || 'Error deleting product', 'danger');
             }
         })
         .catch(error => {
