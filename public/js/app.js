@@ -898,25 +898,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const currentCategory = new URLSearchParams(window.location.search).get('category') || '';
   attachPaginationHandlers(currentCategory);
   
-  // Update cart badge immediately on page load
-  updateCartBadge();
-  
-  // Refresh cart badge on page show (handles browser back/forward cache)
+  // Update cart badge on page show (handles browser back/forward cache and initial load)
   window.addEventListener('pageshow', function (event) {
     updateCartBadge();
   });
-
-  // Also update on page visibility change (tab focus)
-  document.addEventListener('visibilitychange', function() {
-    if (!document.hidden) {
-      updateCartBadge();
-    }
-  });
-});
-
-// Update cart badge when page becomes visible from cache
-window.addEventListener('pageshow', function(event) {
-  updateCartBadge();
 });
 
 // wishlist toggle ajax
